@@ -1,0 +1,2343 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>FlashLearn — Intervalli Takrorlash Tizimi</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════ */
+:root {
+  --c-bg:       #f4f6fa;
+  --c-surface:  #ffffff;
+  --c-surface2: #f9fafc;
+  --c-border:   #e4e8f0;
+  --c-border2:  #d0d8e8;
+  --c-text:     #1a2035;
+  --c-text2:    #5a6a88;
+  --c-text3:    #9aaac0;
+  --c-blue:     #2563eb;
+  --c-blue2:    #3b82f6;
+  --c-blue-bg:  #eff6ff;
+  --c-green:    #059669;
+  --c-green-bg: #ecfdf5;
+  --c-amber:    #d97706;
+  --c-amber-bg: #fffbeb;
+  --c-red:      #dc2626;
+  --c-red-bg:   #fef2f2;
+  --c-purple:   #7c3aed;
+  --c-purple-bg:#f5f3ff;
+  --radius:     12px;
+  --shadow:     0 1px 3px rgba(0,0,0,.08), 0 4px 12px rgba(0,0,0,.06);
+  --shadow-lg:  0 4px 16px rgba(0,0,0,.12), 0 12px 40px rgba(0,0,0,.08);
+
+  /* DARK variants (mobile uses dark) */
+  --m-bg:       #0b0f1a;
+  --m-surf:     #131928;
+  --m-surf2:    #1a2235;
+  --m-border:   #242d42;
+  --m-text:     #e8edf8;
+  --m-text2:    #7a90b8;
+  --m-text3:    #3a4d6a;
+}
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;}
+
+/* ═══════════════════════════════════════
+   DESKTOP LAYOUT  (≥900px)
+═══════════════════════════════════════ */
+.desktop-app {
+  display: none;
+  height: 100vh;
+  background: var(--c-bg);
+  color: var(--c-text);
+  overflow: hidden;
+}
+
+/* Sidebar */
+.d-sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: 240px;
+  background: var(--c-surface);
+  border-right: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+.d-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--c-border);
+}
+.d-logo-text {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--c-text);
+  letter-spacing: -.4px;
+}
+.d-logo-text span { color: var(--c-blue); }
+.d-logo-sub {
+  font-size: 11px;
+  color: var(--c-text3);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.d-nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+.d-nav-section {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--c-text3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  padding: 12px 10px 6px;
+}
+.d-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--c-text2);
+  transition: all .15s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.d-nav-item:hover { background: var(--c-bg); color: var(--c-text); }
+.d-nav-item.active { background: var(--c-blue-bg); color: var(--c-blue); }
+.d-nav-icon { font-size: 16px; width: 22px; text-align: center; flex-shrink: 0; }
+.d-nav-badge {
+  margin-left: auto;
+  background: var(--c-red);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+.d-sidebar-bottom {
+  padding: 14px 16px;
+  border-top: 1px solid var(--c-border);
+}
+.d-streak-card {
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.d-streak-num { font-size: 24px; font-weight: 800; color: var(--c-amber); }
+.d-streak-label { font-size: 11px; color: #92400e; font-weight: 600; }
+
+/* Main content */
+.d-main {
+  margin-left: 240px;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.d-topbar {
+  height: 60px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+.d-topbar-left { display: flex; align-items: center; gap: 8px; }
+.d-page-title { font-size: 17px; font-weight: 700; }
+.d-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--c-text3);
+}
+.d-breadcrumb span { color: var(--c-text2); }
+.d-topbar-right { display: flex; align-items: center; gap: 10px; }
+.d-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+}
+
+/* Desktop Views */
+.d-view { display: none; }
+.d-view.active { display: block; }
+
+/* KPI cards */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.kpi-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.kpi-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.kpi-val { font-size: 26px; font-weight: 800; line-height: 1; }
+.kpi-label { font-size: 12px; color: var(--c-text2); margin-top: 4px; }
+.kpi-trend { font-size: 11px; margin-top: 6px; font-weight: 600; }
+
+/* Table */
+.d-table-wrap {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.d-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--c-border);
+}
+.d-table-title { font-size: 14px; font-weight: 700; }
+.d-table-actions { display: flex; gap: 8px; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+thead th {
+  padding: 10px 18px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-text3);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  background: var(--c-surface2);
+  border-bottom: 1px solid var(--c-border);
+}
+tbody tr {
+  border-bottom: 1px solid var(--c-border);
+  transition: background .1s;
+}
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--c-bg); }
+td {
+  padding: 12px 18px;
+  font-size: 13px;
+  color: var(--c-text);
+}
+.td-name { font-weight: 600; }
+.td-emoji { font-size: 20px; }
+.td-actions { display: flex; gap: 6px; }
+
+/* Status pill */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.pill-new  { background: var(--c-blue-bg);  color: var(--c-blue); }
+.pill-lrn  { background: var(--c-purple-bg); color: var(--c-purple); }
+.pill-rev  { background: var(--c-green-bg);  color: var(--c-green); }
+.pill-late { background: var(--c-red-bg);    color: var(--c-red); }
+
+/* Desktop buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn:active { transform: scale(.97); }
+.btn-sm  { font-size: 12px; padding: 7px 13px; }
+.btn-md  { font-size: 13px; padding: 9px 16px; }
+.btn-lg  { font-size: 14px; padding: 11px 20px; }
+.btn-xl  { font-size: 15px; padding: 13px 24px; width: 100%; justify-content: center; }
+.btn-primary   { background: var(--c-blue); color: white; }
+.btn-primary:hover { background: var(--c-blue2); }
+.btn-secondary { background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border2); }
+.btn-secondary:hover { border-color: var(--c-blue2); color: var(--c-blue); }
+.btn-danger    { background: var(--c-red-bg); color: var(--c-red); border: 1px solid #fecaca; }
+.btn-danger:hover { background: var(--c-red); color: white; border-color: var(--c-red); }
+.btn-success   { background: var(--c-green-bg); color: var(--c-green); border: 1px solid #a7f3d0; }
+
+/* Charts */
+.chart-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.chart-box {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.chart-box-title { font-size: 13px; font-weight: 700; margin-bottom: 16px; color: var(--c-text2); text-transform: uppercase; letter-spacing: .05em; }
+.bar-area { display: flex; align-items: flex-end; gap: 6px; height: 100px; }
+.ba-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ba-fill { width: 100%; border-radius: 4px 4px 0 0; min-height: 4px; transition: height .4s; }
+.ba-lbl { font-size: 10px; color: var(--c-text3); font-family: 'JetBrains Mono', monospace; }
+.ba-num { font-size: 10px; color: var(--c-text2); }
+
+/* Progress ring */
+.donut-wrap { display: flex; align-items: center; gap: 20px; }
+.donut-legend { display: flex; flex-direction: column; gap: 8px; }
+.dl-item { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.dl-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.dl-label { color: var(--c-text2); }
+.dl-val { font-weight: 700; margin-left: auto; }
+
+/* Detail panel */
+.d-detail-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  margin-bottom: 20px;
+}
+.d-detail-ico { width: 52px; height: 52px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+.d-detail-title { font-size: 20px; font-weight: 800; }
+.d-detail-sub { font-size: 13px; color: var(--c-text2); margin-top: 3px; }
+.d-detail-actions { margin-left: auto; display: flex; gap: 8px; }
+
+/* Cards grid in detail */
+.d-cards-grid { display: flex; flex-direction: column; gap: 8px; }
+.d-card-row {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: border-color .15s;
+}
+.d-card-row:hover { border-color: var(--c-blue2); }
+.d-card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.d-card-front { font-size: 13px; font-weight: 600; }
+.d-card-back  { font-size: 12px; color: var(--c-text2); margin-top: 2px; }
+.d-card-tags  { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.d-tag { background: var(--c-bg); color: var(--c-text3); font-size: 10px; padding: 2px 7px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; }
+.d-card-meta { font-size: 10px; color: var(--c-text3); margin-top: 4px; }
+.d-card-actions { margin-left: auto; display: flex; gap: 4px; flex-shrink: 0; }
+.icon-btn { background: none; border: none; cursor: pointer; color: var(--c-text3); font-size: 15px; padding: 4px 6px; border-radius: 6px; transition: all .15s; }
+.icon-btn:hover { color: var(--c-text); background: var(--c-bg); }
+.icon-btn.del:hover { color: var(--c-red); background: var(--c-red-bg); }
+
+/* Settings rows */
+.settings-panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.settings-panel-title {
+  padding: 12px 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--c-text3);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  background: var(--c-surface2);
+  border-bottom: 1px solid var(--c-border);
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--c-border);
+  cursor: pointer;
+  transition: background .1s;
+}
+.setting-row:last-child { border-bottom: none; }
+.setting-row:hover { background: var(--c-bg); }
+.sr-info { display: flex; align-items: center; gap: 12px; }
+.sr-icon { font-size: 17px; width: 24px; text-align: center; }
+.sr-title { font-size: 14px; font-weight: 600; }
+.sr-sub { font-size: 11px; color: var(--c-text3); margin-top: 2px; }
+.sr-val { font-size: 13px; color: var(--c-blue); font-weight: 600; }
+.d-toggle { width: 42px; height: 22px; background: var(--c-border2); border-radius: 11px; position: relative; cursor: pointer; transition: background .2s; border: none; flex-shrink: 0; }
+.d-toggle.on { background: var(--c-blue); }
+.d-toggle::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; background:white; border-radius:50%; transition:transform .2s; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.d-toggle.on::after { transform:translateX(20px); }
+
+/* ═══════════════════════════════════════
+   DESKTOP MODAL
+═══════════════════════════════════════ */
+.d-modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(15,20,40,.4);
+  backdrop-filter: blur(3px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+.d-modal-overlay.open { display: flex; }
+.d-modal {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border2);
+  border-radius: 16px;
+  padding: 26px;
+  width: 480px;
+  max-width: 94vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: dModalIn .2s ease;
+}
+@keyframes dModalIn { from{opacity:0;transform:scale(.96)} to{opacity:1;transform:scale(1)} }
+.d-modal-title { font-size: 18px; font-weight: 800; margin-bottom: 20px; }
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 700; color: var(--c-text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; display: block; }
+.form-input, .form-select {
+  width: 100%;
+  background: var(--c-bg);
+  border: 1.5px solid var(--c-border2);
+  border-radius: 8px;
+  padding: 10px 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  color: var(--c-text);
+  outline: none;
+  transition: border-color .15s;
+}
+.form-input:focus, .form-select:focus { border-color: var(--c-blue); }
+textarea.form-input { resize: vertical; min-height: 72px; line-height: 1.5; }
+.color-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.cpick { width: 28px; height: 28px; border-radius: 7px; cursor: pointer; border: 2.5px solid transparent; transition: all .15s; }
+.cpick.sel { border-color: var(--c-text); transform: scale(1.15); }
+.emoji-row { display: flex; gap: 5px; flex-wrap: wrap; }
+.epick { width: 34px; height: 34px; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 17px; background: var(--c-bg); border: 1.5px solid var(--c-border); cursor: pointer; transition: all .15s; }
+.epick.sel { border-color: var(--c-blue); background: var(--c-blue-bg); }
+.modal-foot { display: flex; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+
+/* ═══════════════════════════════════════
+   DESKTOP SESSION (full window overlay)
+═══════════════════════════════════════ */
+.d-session {
+  position: fixed; inset: 0;
+  background: var(--c-bg);
+  z-index: 2000;
+  display: none;
+  flex-direction: column;
+}
+.d-session.open { display: flex; }
+.d-sess-hdr {
+  height: 60px;
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  flex-shrink: 0;
+}
+.d-sess-title { font-size: 16px; font-weight: 700; }
+.d-sess-prog { font-size: 13px; color: var(--c-text3); font-family: 'JetBrains Mono', monospace; }
+.d-sess-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  gap: 40px;
+}
+.d-card-arena { flex: 1; max-width: 600px; display: flex; flex-direction: column; align-items: center; gap: 24px; }
+.d-card-side  { width: 280px; display: flex; flex-direction: column; gap: 14px; }
+.d-prog-bar { height: 4px; background: var(--c-border); flex-shrink: 0; }
+.d-prog-fill { height: 100%; background: linear-gradient(90deg, var(--c-blue), var(--c-purple)); transition: width .4s cubic-bezier(.4,0,.2,1); }
+
+/* Flashcard (desktop) */
+.d-fc-wrap { width: 100%; perspective: 1400px; cursor: pointer; user-select: none; }
+.d-fc { width: 100%; min-height: 240px; position: relative; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.d-fc.flipped { transform: rotateY(180deg); }
+.d-fc-face {
+  position: absolute; inset: 0; min-height: 240px;
+  background: var(--c-surface);
+  border: 1.5px solid var(--c-border2);
+  border-radius: 16px;
+  padding: 32px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: var(--shadow);
+}
+.d-fc-back { transform: rotateY(180deg); border-color: var(--c-blue2); background: var(--c-blue-bg); }
+.d-fc-label { font-size: 10px; font-weight: 700; color: var(--c-text3); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 14px; font-family: 'JetBrains Mono', monospace; }
+.d-fc-text { font-size: 22px; font-weight: 700; text-align: center; line-height: 1.4; color: var(--c-text); }
+.d-fc-back .d-fc-text { color: var(--c-blue); }
+.d-fc-hint { font-size: 12px; color: var(--c-text3); margin-top: 16px; }
+.d-fc-tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; justify-content: center; }
+
+.d-rate-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.d-rate-btns.show { opacity: 1; pointer-events: auto; }
+.d-rb {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1.5px solid;
+  cursor: pointer;
+  transition: all .15s;
+  background: var(--c-surface);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.d-rb:hover { transform: translateX(4px); }
+.d-rb-ico { font-size: 24px; }
+.d-rb-info { flex: 1; }
+.d-rb-label { font-size: 14px; font-weight: 700; }
+.d-rb-sub { font-size: 11px; margin-top: 1px; font-family: 'JetBrains Mono', monospace; }
+.d-rb-key { margin-left: auto; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.rb-hard { border-color: #fca5a5; color: var(--c-red); }
+.rb-hard:hover { background: var(--c-red-bg); }
+.rb-mid  { border-color: #fcd34d; color: var(--c-amber); }
+.rb-mid:hover  { background: var(--c-amber-bg); }
+.rb-easy { border-color: #6ee7b7; color: var(--c-green); }
+.rb-easy:hover { background: var(--c-green-bg); }
+.d-rb-key { background: var(--c-bg); color: var(--c-text3); }
+.d-sess-hint { font-size: 12px; color: var(--c-text3); font-family: 'JetBrains Mono', monospace; text-align: center; }
+.d-flip-prompt { font-size: 13px; color: var(--c-text3); text-align: center; margin-top: 8px; }
+
+/* Result */
+.d-result {
+  text-align: center;
+  animation: dModalIn .3s ease;
+  max-width: 500px;
+  width: 100%;
+}
+.d-result-ico { font-size: 72px; margin-bottom: 16px; }
+.d-result-title { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+.d-result-sub { font-size: 15px; color: var(--c-text2); margin-bottom: 32px; }
+.d-result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 28px; }
+.d-rg-box { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px; padding: 18px; }
+.d-rg-val { font-size: 32px; font-weight: 800; }
+.d-rg-label { font-size: 12px; color: var(--c-text2); margin-top: 4px; }
+
+/* Empty state */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-state-ico { font-size: 52px; margin-bottom: 14px; }
+.empty-state h3 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+.empty-state p { font-size: 13px; color: var(--c-text2); line-height: 1.6; }
+
+/* ═══════════════════════════════════════
+   MOBILE APP  (<900px)
+═══════════════════════════════════════ */
+.mobile-app {
+  display: none;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--m-bg);
+  color: var(--m-text);
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Mobile top bar */
+.m-topbar {
+  flex-shrink: 0;
+  height: 52px;
+  background: var(--m-surf);
+  border-bottom: 1px solid var(--m-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+}
+.m-logo { font-size: 18px; font-weight: 800; }
+.m-logo span { color: var(--c-blue2); }
+.m-topbar-right { display: flex; align-items: center; gap: 10px; }
+.m-streak { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; color: var(--c-amber); }
+.m-add-btn { background: var(--c-blue); color: white; border: none; border-radius: 8px; width: 32px; height: 32px; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 300; transition: all .15s; }
+
+/* Mobile pages */
+.m-pages { flex: 1; overflow: hidden; position: relative; }
+.m-page { position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 80px; display: none; animation: mPageIn .2s ease; }
+.m-page.active { display: block; }
+@keyframes mPageIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* Mobile bottom nav */
+.m-bottom-nav {
+  flex-shrink: 0;
+  background: var(--m-surf);
+  border-top: 1px solid var(--m-border);
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.m-nav-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 6px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: var(--m-text3);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  transition: color .15s;
+  position: relative;
+}
+.m-nav-btn.active { color: var(--c-blue2); }
+.m-nav-icon { font-size: 22px; line-height: 1; }
+.m-nav-badge {
+  position: absolute;
+  top: 6px;
+  right: calc(50% - 16px);
+  background: var(--c-red);
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Mobile Home */
+.m-hero {
+  background: linear-gradient(145deg, #1a2d5a 0%, #0f1e3d 100%);
+  border: 1px solid #243050;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.m-hero::after { content:''; position:absolute; top:-30px; right:-30px; width:140px; height:140px; background:radial-gradient(circle,rgba(59,130,246,.18) 0%,transparent 70%); pointer-events:none; }
+.m-hero-label { font-size: 10px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .12em; color: var(--c-blue2); margin-bottom: 6px; }
+.m-hero-num { font-size: 58px; font-weight: 900; line-height: 1; letter-spacing: -2px; background: linear-gradient(135deg,#fff,var(--c-blue2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.m-hero-sub { font-size: 13px; color: var(--m-text2); margin-bottom: 18px; }
+.m-hero-pills { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+.m-pill { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 20px; }
+.m-pill-blue { background: rgba(59,130,246,.15); color: var(--c-blue2); }
+.m-pill-red  { background: rgba(220,38,38,.15);  color: #f87171; }
+.m-pill-green{ background: rgba(5,150,105,.15);  color: #34d399; }
+.m-btn { display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 11px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; cursor: pointer; transition: all .15s; }
+.m-btn:active { transform: scale(.96); }
+.m-btn-xl { font-size: 15px; padding: 14px; width: 100%; }
+.m-btn-md { font-size: 13px; padding: 11px 16px; }
+.m-btn-sm { font-size: 12px; padding: 8px 13px; }
+.m-btn-blue   { background: var(--c-blue); color: white; }
+.m-btn-blue:hover { background: var(--c-blue2); }
+.m-btn-ghost  { background: var(--m-surf2); color: var(--m-text); border: 1px solid var(--m-border); }
+.m-btn-danger { background: rgba(220,38,38,.12); color: #f87171; border: 1px solid rgba(220,38,38,.2); }
+.m-btn-disabled { opacity:.4; pointer-events:none; }
+.m-quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.m-quick-card { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 14px; padding: 15px; cursor: pointer; transition: all .15s; }
+.m-quick-card:hover,.m-quick-card:active { border-color: var(--c-blue2); }
+.m-qc-icon { font-size: 26px; margin-bottom: 7px; }
+.m-qc-title { font-size: 13px; font-weight: 700; }
+.m-qc-sub { font-size: 11px; color: var(--m-text2); margin-top: 2px; }
+
+/* Mobile section heading */
+.m-section { font-size: 12px; font-weight: 700; color: var(--m-text2); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; margin-top: 18px; }
+.m-section:first-child { margin-top: 0; }
+
+/* Mobile deck list */
+.m-deck-list { display: flex; flex-direction: column; gap: 8px; }
+.m-deck-row { display: flex; align-items: center; gap: 12px; background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 13px; padding: 13px 15px; cursor: pointer; transition: all .15s; }
+.m-deck-row:active { border-color: var(--c-blue2); transform: scale(.99); }
+.m-deck-ico { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 21px; flex-shrink: 0; }
+.m-deck-info { flex: 1; min-width: 0; }
+.m-deck-name { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.m-deck-meta { font-size: 11px; color: var(--m-text2); margin-top: 2px; }
+.m-deck-due { font-size: 13px; font-weight: 700; flex-shrink: 0; }
+
+/* Mobile card list */
+.m-card-list { display: flex; flex-direction: column; gap: 8px; }
+.m-card-item { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 12px; padding: 13px 15px; display: flex; align-items: flex-start; gap: 10px; }
+.m-card-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.m-card-body { flex: 1; min-width: 0; }
+.m-card-q { font-size: 13px; font-weight: 600; line-height: 1.4; }
+.m-card-a { font-size: 12px; color: var(--m-text2); margin-top: 2px; }
+.m-card-status { font-size: 10px; font-weight: 700; margin-top: 5px; }
+.m-card-btns { display: flex; gap: 2px; }
+.m-icon-btn { background: none; border: none; color: var(--m-text3); cursor: pointer; font-size: 15px; padding: 5px; border-radius: 7px; transition: all .15s; }
+.m-icon-btn:hover,.m-icon-btn:active { color: var(--m-text); background: var(--m-surf2); }
+
+/* Mobile back row */
+.m-back-row { display: flex; align-items: center; gap: 7px; background: none; border: none; color: var(--m-text2); font-family: 'Plus Jakarta Sans',sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0; margin-bottom: 14px; }
+
+/* Mobile stats */
+.m-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.m-stat-box { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 12px; padding: 15px; }
+.m-stat-val { font-size: 28px; font-weight: 800; }
+.m-stat-label { font-size: 11px; color: var(--m-text2); margin-top: 4px; }
+.m-chart { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 12px; padding: 15px; margin-bottom: 14px; }
+.m-chart-title { font-size: 11px; font-weight: 700; color: var(--m-text2); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 14px; }
+.m-bars { display: flex; align-items: flex-end; gap: 5px; height: 80px; }
+.m-bc { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.m-bf { width: 100%; border-radius: 3px 3px 0 0; min-height: 4px; transition: height .4s; }
+.m-bl { font-size: 9px; color: var(--m-text3); font-family: 'JetBrains Mono', monospace; }
+.m-bv { font-size: 9px; color: var(--m-text2); }
+
+/* Mobile settings */
+.m-settings-group { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
+.m-sg-title { padding: 10px 15px; font-size: 10px; font-weight: 700; color: var(--m-text3); text-transform: uppercase; letter-spacing: .1em; border-bottom: 1px solid var(--m-border); }
+.m-setting-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; border-bottom: 1px solid var(--m-border); cursor: pointer; transition: background .1s; }
+.m-setting-row:last-child { border-bottom: none; }
+.m-setting-row:active { background: var(--m-surf2); }
+.m-sr-left { display: flex; align-items: center; gap: 10px; }
+.m-sr-icon { font-size: 17px; width: 24px; text-align: center; }
+.m-sr-title { font-size: 13px; font-weight: 600; }
+.m-sr-sub { font-size: 11px; color: var(--m-text3); margin-top: 1px; }
+.m-sr-val { font-size: 13px; color: var(--c-blue2); font-weight: 600; }
+.m-toggle { width: 42px; height: 22px; background: var(--m-surf2); border-radius: 11px; position: relative; cursor: pointer; transition: background .2s; border: 1px solid var(--m-border); flex-shrink: 0; }
+.m-toggle.on { background: var(--c-blue); border-color: var(--c-blue); }
+.m-toggle::after { content:''; position:absolute; top:2px; left:2px; width:16px; height:16px; background:white; border-radius:50%; transition:transform .2s; }
+.m-toggle.on::after { transform:translateX(20px); }
+
+/* Mobile session overlay */
+.m-session { position: fixed; inset: 0; background: var(--m-bg); z-index: 500; display: none; flex-direction: column; }
+.m-session.open { display: flex; }
+.m-sess-hdr { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--m-border); flex-shrink: 0; background: var(--m-surf); }
+.m-sess-close { background: none; border: none; color: var(--m-text2); font-size: 24px; cursor: pointer; padding: 3px; }
+.m-sess-title { font-size: 15px; font-weight: 700; }
+.m-sess-prog { font-size: 12px; color: var(--m-text3); font-family: 'JetBrains Mono', monospace; }
+.m-prog-bar { height: 3px; background: var(--m-border); flex-shrink: 0; }
+.m-prog-fill { height: 100%; background: linear-gradient(90deg, var(--c-blue), var(--c-purple)); transition: width .4s; }
+.m-sess-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 16px; overflow: hidden; }
+
+/* Mobile flashcard */
+.m-fc-wrap { width: 100%; max-width: 420px; perspective: 1200px; cursor: pointer; user-select: none; }
+.m-fc { width: 100%; min-height: 250px; position: relative; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4,0,.2,1); }
+.m-fc.flipped { transform: rotateY(180deg); }
+.m-fc-face { position: absolute; inset: 0; min-height: 250px; background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 18px; padding: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.m-fc-back { transform: rotateY(180deg); border-color: var(--c-blue2); background: linear-gradient(135deg, var(--m-surf), #0d1e35); }
+.m-fc-label { font-size: 10px; font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: .14em; color: var(--m-text3); margin-bottom: 12px; }
+.m-fc-text { font-size: 22px; font-weight: 700; text-align: center; line-height: 1.4; }
+.m-fc-back .m-fc-text { color: var(--c-blue2); }
+.m-fc-hint { font-size: 12px; color: var(--m-text3); margin-top: 14px; }
+.m-tap-hint { font-size: 12px; color: var(--m-text3); margin: 16px 0 4px; font-family: 'JetBrains Mono', monospace; }
+.m-rate-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 9px; width: 100%; max-width: 420px; margin-top: 8px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.m-rate-row.show { opacity: 1; pointer-events: auto; }
+.m-rb { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 13px 6px; border-radius: 12px; border: 1.5px solid; cursor: pointer; transition: all .15s; background: none; font-family: 'Plus Jakarta Sans',sans-serif; }
+.m-rb:active { transform: scale(.95); }
+.m-rb-ico { font-size: 24px; }
+.m-rb-lbl { font-size: 12px; font-weight: 700; }
+.m-rb-sub { font-size: 9px; opacity: .7; font-family: 'JetBrains Mono', monospace; }
+.m-rb-hard { border-color: rgba(239,68,68,.35); color: #f87171; }
+.m-rb-hard:active { background: rgba(239,68,68,.15); }
+.m-rb-mid  { border-color: rgba(245,158,11,.35); color: var(--c-amber); }
+.m-rb-mid:active  { background: rgba(245,158,11,.1); }
+.m-rb-easy { border-color: rgba(16,185,129,.35); color: #34d399; }
+.m-rb-easy:active { background: rgba(16,185,129,.1); }
+
+/* Mobile result */
+.m-result { text-align: center; width: 100%; max-width: 360px; animation: mPageIn .3s ease; }
+.m-result-ico { font-size: 64px; margin-bottom: 14px; }
+.m-result-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+.m-result-sub { font-size: 13px; color: var(--m-text2); margin-bottom: 24px; }
+.m-result-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 24px; }
+.m-rg-box { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 11px; padding: 14px; }
+.m-rg-val { font-size: 26px; font-weight: 800; }
+.m-rg-label { font-size: 11px; color: var(--m-text2); margin-top: 3px; }
+
+/* Mobile modal (bottom sheet) */
+.m-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 600; display: none; align-items: flex-end; justify-content: center; }
+.m-modal-overlay.open { display: flex; }
+.m-modal { background: var(--m-surf); border: 1px solid var(--m-border); border-radius: 20px 20px 0 0; width: 100%; padding: 20px 18px; max-height: 90dvh; overflow-y: auto; animation: mSheetUp .25s ease; }
+@keyframes mSheetUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+.m-modal-title { font-size: 17px; font-weight: 800; margin-bottom: 16px; color: var(--m-text); }
+.m-form-group { margin-bottom: 13px; }
+.m-form-label { font-size: 11px; font-weight: 700; color: var(--m-text2); margin-bottom: 6px; text-transform: uppercase; letter-spacing: .06em; display: block; }
+.m-form-input, .m-form-select { width: 100%; background: var(--m-surf2); border: 1px solid var(--m-border); border-radius: 9px; padding: 11px 13px; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14px; color: var(--m-text); outline: none; transition: border-color .15s; }
+.m-form-input:focus,.m-form-select:focus { border-color: var(--c-blue2); }
+textarea.m-form-input { resize: vertical; min-height: 72px; }
+.m-color-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.m-cpick { width: 30px; height: 30px; border-radius: 8px; cursor: pointer; border: 2.5px solid transparent; transition: all .15s; }
+.m-cpick.sel { border-color: white; transform: scale(1.18); }
+.m-emoji-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.m-epick { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: var(--m-surf2); border: 1.5px solid transparent; cursor: pointer; transition: all .15s; }
+.m-epick.sel { border-color: var(--c-blue2); }
+.m-modal-foot { display: flex; gap: 9px; margin-top: 16px; }
+.m-btn-cancel { flex: 1; padding: 11px; background: none; border: 1px solid var(--m-border); border-radius: 9px; color: var(--m-text2); font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; }
+.m-btn-confirm { flex: 2; padding: 11px; background: var(--c-blue); border: none; border-radius: 9px; color: white; font-family: 'Plus Jakarta Sans',sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: all .15s; }
+.m-btn-confirm.danger { background: var(--c-red); }
+
+/* Toast */
+.toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-90px); z-index: 900; white-space: nowrap; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; transition: transform .3s cubic-bezier(.4,0,.2,1); }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast-desktop { background: var(--c-surface); border: 1px solid var(--c-border2); color: var(--c-text); box-shadow: var(--shadow-lg); }
+.toast-mobile  { background: var(--m-surf2); border: 1px solid var(--m-border); color: var(--m-text); }
+
+/* ── RESPONSIVE SWITCHER ── */
+@media (min-width: 900px) { .desktop-app { display: flex; } }
+@media (max-width: 899px) { .mobile-app { display: flex; } }
+
+/* ── IMAGE UPLOAD ── */
+.img-upload-area {
+  border: 2px dashed var(--c-border2); border-radius: 10px; padding: 16px;
+  text-align: center; cursor: pointer; transition: all .15s;
+  position: relative; overflow: hidden; min-height: 80px;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 8px;
+  background: var(--c-bg);
+}
+.img-upload-area:hover { border-color: var(--c-blue2); background: var(--c-blue-bg); }
+.img-upload-area.has-img { padding: 4px; border-style: solid; border-color: var(--c-border); background: var(--c-surface); }
+.img-upload-area img { max-width: 100%; max-height: 150px; object-fit: contain; border-radius: 8px; display: block; }
+.img-placeholder { font-size: 12px; color: var(--c-text3); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.img-placeholder-icon { font-size: 26px; }
+.img-remove-btn {
+  position: absolute; top: 5px; right: 5px;
+  width: 22px; height: 22px; background: rgba(0,0,0,.55); color: #fff;
+  border: none; border-radius: 50%; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+.img-remove-btn:hover { background: var(--c-red); }
+.m-img-upload-area {
+  border: 2px dashed var(--m-border); border-radius: 10px; padding: 16px;
+  text-align: center; cursor: pointer; transition: border-color .15s;
+  position: relative; overflow: hidden; min-height: 76px;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 7px;
+  background: var(--m-surf2);
+}
+.m-img-upload-area.has-img { padding: 4px; border-style: solid; border-color: var(--m-border); }
+.m-img-upload-area img { max-width: 100%; max-height: 140px; object-fit: contain; border-radius: 8px; display: block; }
+.m-img-placeholder { font-size: 12px; color: var(--m-text3); display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.m-img-placeholder-icon { font-size: 24px; }
+.m-img-remove-btn {
+  position: absolute; top: 5px; right: 5px;
+  width: 22px; height: 22px; background: rgba(0,0,0,.6); color: #fff;
+  border: none; border-radius: 50%; font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.m-img-remove-btn:hover { background: #dc2626; }
+.card-img-thumb { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--c-border); }
+.m-card-img-thumb { width: 44px; height: 44px; border-radius: 7px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--m-border); }
+.fc-img { max-width: 100%; max-height: 150px; object-fit: contain; border-radius: 10px; margin-bottom: 10px; }
+.m-fc-img { max-width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     DESKTOP APP
+════════════════════════════════════════ -->
+<div class="desktop-app" id="desktop-app">
+
+  <!-- Sidebar -->
+  <aside class="d-sidebar">
+    <div class="d-logo">
+      <div class="d-logo-text">Flash<span>Learn</span></div>
+      <div class="d-logo-sub">SM-2 · Intervalli takrorlash tizimi</div>
+    </div>
+    <nav class="d-nav">
+      <div class="d-nav-section">Asosiy</div>
+      <button class="d-nav-item active" data-dview="dashboard" onclick="D.nav('dashboard')">
+        <span class="d-nav-icon">📊</span> Boshqaruv paneli
+        <span class="d-nav-badge" id="d-due-badge" style="display:none">0</span>
+      </button>
+      <button class="d-nav-item" data-dview="decks" onclick="D.nav('decks')">
+        <span class="d-nav-icon">📚</span> To'plamlar
+      </button>
+      <div class="d-nav-section">Tahlil</div>
+      <button class="d-nav-item" data-dview="stats" onclick="D.nav('stats')">
+        <span class="d-nav-icon">📈</span> Statistika
+      </button>
+      <div class="d-nav-section">Tizim</div>
+      <button class="d-nav-item" data-dview="settings" onclick="D.nav('settings')">
+        <span class="d-nav-icon">⚙️</span> Sozlamalar
+      </button>
+    </nav>
+    <div class="d-sidebar-bottom">
+      <div class="d-streak-card">
+        <div>
+          <div class="d-streak-num" id="d-streak-num">0</div>
+        </div>
+        <span style="font-size:22px">🔥</span>
+        <div>
+          <div class="d-streak-label">Ketma-ket kun</div>
+          <div style="font-size:10px;color:#92400e;font-family:'JetBrains Mono',monospace;" id="d-total-label">0 karta jami</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="d-main">
+    <header class="d-topbar">
+      <div class="d-topbar-left">
+        <div class="d-breadcrumb" id="d-breadcrumb">
+          <span>Bosh sahifa</span>
+        </div>
+      </div>
+      <div class="d-topbar-right" id="d-topbar-right">
+        <button class="btn btn-sm btn-secondary" onclick="D.startAllSession()">▶ Sessiya boshlash</button>
+        <button class="btn btn-sm btn-primary" id="d-main-action" onclick="D.showCreateDeckModal()">+ Yangi to'plam</button>
+      </div>
+    </header>
+
+    <div class="d-content" id="d-content">
+
+      <!-- ── DASHBOARD ── -->
+      <div class="d-view active" id="dview-dashboard">
+        <div class="kpi-grid" id="d-kpi-grid"></div>
+        <div class="chart-row">
+          <div class="chart-box">
+            <div class="chart-box-title">So'nggi 7 kun faoliyati</div>
+            <div class="bar-area" id="d-week-chart"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">Kartalar holati</div>
+            <div class="donut-wrap" id="d-donut-wrap"></div>
+          </div>
+        </div>
+        <div class="d-table-wrap">
+          <div class="d-table-head">
+            <div class="d-table-title">📚 To'plamlar</div>
+            <div class="d-table-actions">
+              <button class="btn btn-sm btn-secondary" onclick="D.nav('decks')">Barchasi</button>
+              <button class="btn btn-sm btn-primary" onclick="D.showCreateDeckModal()">+ Yangi</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th width="36"></th>
+                <th>To'plam nomi</th>
+                <th>Jami</th>
+                <th>Bugun</th>
+                <th>Holat</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="d-dash-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── DECKS ── -->
+      <div class="d-view" id="dview-decks">
+        <div class="d-table-wrap">
+          <div class="d-table-head">
+            <div class="d-table-title">Barcha to'plamlar</div>
+            <div class="d-table-actions">
+              <input class="form-input" id="d-deck-search" placeholder="Qidirish..." style="width:200px;padding:7px 12px;font-size:13px;" oninput="D.filterDecks(this.value)">
+              <button class="btn btn-sm btn-primary" onclick="D.showCreateDeckModal()">+ Yangi to'plam</button>
+            </div>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th width="36"></th>
+                <th>To'plam nomi</th>
+                <th>Tavsif</th>
+                <th>Kartalar</th>
+                <th>Bugun</th>
+                <th>Holat</th>
+                <th>Amallar</th>
+              </tr>
+            </thead>
+            <tbody id="d-decks-table"></tbody>
+          </table>
+          <div id="d-decks-empty" class="empty-state" style="display:none;padding:40px">
+            <div class="empty-state-ico">📭</div>
+            <h3>To'plamlar yo'q</h3>
+            <p>Birinchi to'plamingizni yarating!</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DECK DETAIL ── -->
+      <div class="d-view" id="dview-deck-detail">
+        <div class="d-detail-header">
+          <div class="d-detail-ico" id="d-dd-ico">📚</div>
+          <div>
+            <div class="d-detail-title" id="d-dd-title">—</div>
+            <div class="d-detail-sub" id="d-dd-sub">—</div>
+          </div>
+          <div class="d-detail-actions">
+            <button class="btn btn-sm btn-primary" onclick="D.startDeckSession()">▶ O'qishni boshlash</button>
+            <button class="btn btn-sm btn-secondary" onclick="D.showAddCardModal()">+ Karta qo'shish</button>
+            <button class="btn btn-sm btn-secondary" onclick="D.editCurrentDeck()">✏️ Tahrirlash</button>
+            <button class="btn btn-sm btn-danger" onclick="D.deleteCurrentDeck()">🗑️</button>
+          </div>
+        </div>
+        <div class="d-cards-grid" id="d-dd-cards"></div>
+      </div>
+
+      <!-- ── STATS ── -->
+      <div class="d-view" id="dview-stats">
+        <div class="kpi-grid" id="d-stats-kpi"></div>
+        <div class="chart-row">
+          <div class="chart-box">
+            <div class="chart-box-title">Haftalik faoliyat</div>
+            <div class="bar-area" id="d-stats-chart"></div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-box-title">Eng qiyin kartalar</div>
+            <div id="d-hard-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="d-view" id="dview-settings">
+        <div style="max-width:560px">
+          <div class="settings-panel">
+            <div class="settings-panel-title">Profil</div>
+            <div class="setting-row" onclick="D.editNameModal()">
+              <div class="sr-info"><span class="sr-icon">👤</span><div><div class="sr-title">Foydalanuvchi ismi</div><div class="sr-sub" id="d-sname">—</div></div></div>
+              <span class="sr-val">→</span>
+            </div>
+          </div>
+          <div class="settings-panel">
+            <div class="settings-panel-title">O'qish sozlamalari</div>
+            <div class="setting-row" onclick="D.editLimitModal()">
+              <div class="sr-info"><span class="sr-icon">📅</span><div><div class="sr-title">Kunlik limit</div><div class="sr-sub">Yangi kartalar (kuniga)</div></div></div>
+              <span class="sr-val" id="d-slimit">20</span>
+            </div>
+            <div class="setting-row" style="cursor:default">
+              <div class="sr-info"><span class="sr-icon">🧠</span><div><div class="sr-title">Algoritm</div><div class="sr-sub">Intervalli hisoblash usuli</div></div></div>
+              <span class="sr-val">SM-2</span>
+            </div>
+          </div>
+          <div class="settings-panel">
+            <div class="settings-panel-title">Eslatmalar</div>
+            <div class="setting-row" onclick="D.toggleNotif()">
+              <div class="sr-info"><span class="sr-icon">🔔</span><div><div class="sr-title">Kunlik eslatma</div><div class="sr-sub">Takrorlash vaqti haqida bildirishnoma</div></div></div>
+              <button class="d-toggle on" id="d-notif-tog" onclick="event.stopPropagation();D.toggleNotif()"></button>
+            </div>
+            <div class="setting-row" onclick="D.editNotifTimeModal()">
+              <div class="sr-info"><span class="sr-icon">⏰</span><div><div class="sr-title">Eslatma vaqti</div><div class="sr-sub">Har kuni shu vaqtda</div></div></div>
+              <span class="sr-val" id="d-stime">20:00</span>
+            </div>
+          </div>
+          <div class="settings-panel">
+            <div class="settings-panel-title">Ma'lumotlar boshqaruvi</div>
+            <div class="setting-row" onclick="DB.exportData()">
+              <div class="sr-info"><span class="sr-icon">📤</span><div><div class="sr-title">Eksport</div><div class="sr-sub">Barcha ma'lumotlarni JSON ko'rinishida yuklab olish</div></div></div>
+              <span class="sr-val">Yuklab olish →</span>
+            </div>
+            <div class="setting-row" onclick="DB.triggerImport()">
+              <div class="sr-info"><span class="sr-icon">📥</span><div><div class="sr-title">Import</div><div class="sr-sub">JSON fayldan ma'lumot yuklash</div></div></div>
+              <span class="sr-val">Yuklash →</span>
+            </div>
+            <div class="setting-row" onclick="D.confirmReset()">
+              <div class="sr-info"><span class="sr-icon">🗑️</span><div><div class="sr-title" style="color:var(--c-red)">Barcha ma'lumotlarni tozalash</div><div class="sr-sub">Bu amalni qaytarib bo'lmaydi</div></div></div>
+              <span style="color:var(--c-text3)">→</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /d-content -->
+  </div><!-- /d-main -->
+
+  <!-- Desktop session -->
+  <div class="d-session" id="d-session">
+    <div class="d-sess-hdr">
+      <button class="btn btn-sm btn-secondary" onclick="D.endSession()">✕ Tugatish</button>
+      <div class="d-sess-title" id="d-sess-title">Sessiya</div>
+      <div class="d-sess-prog" id="d-sess-prog">0 / 0</div>
+    </div>
+    <div class="d-prog-bar"><div class="d-prog-fill" id="d-prog-fill" style="width:0%"></div></div>
+    <div class="d-sess-body" id="d-sess-body"></div>
+  </div>
+
+  <!-- Desktop modal -->
+  <div class="d-modal-overlay" id="d-modal" onclick="if(event.target===this)D.closeModal()">
+    <div class="d-modal" id="d-modal-inner"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MOBILE APP
+════════════════════════════════════════ -->
+<div class="mobile-app" id="mobile-app">
+  <!-- Top bar -->
+  <header class="m-topbar">
+    <div class="m-logo">Flash<span>Learn</span></div>
+    <div class="m-topbar-right">
+      <div class="m-streak" id="m-streak-display">0 🔥</div>
+      <button class="m-add-btn" id="m-fab" onclick="M.fabAction()">+</button>
+    </div>
+  </header>
+
+  <!-- Pages -->
+  <div class="m-pages">
+    <!-- Home -->
+    <div class="m-page active" id="mpage-home">
+      <div class="m-hero">
+        <div class="m-hero-label">Bugun takrorlash</div>
+        <div class="m-hero-num" id="m-due-num">0</div>
+        <div class="m-hero-sub" id="m-due-sub">ta karta sizni kutmoqda</div>
+        <div class="m-hero-pills">
+          <span class="m-pill m-pill-blue">🔵 <span id="m-new-n">0</span> yangi</span>
+          <span class="m-pill m-pill-red">🔴 <span id="m-late-n">0</span> kechikkan</span>
+          <span class="m-pill m-pill-green">🟢 <span id="m-rev-n">0</span> takrorlash</span>
+        </div>
+        <button class="m-btn m-btn-blue m-btn-xl" id="m-start-btn" onclick="M.startAll()">▶ Sessiyani boshlash</button>
+      </div>
+      <div class="m-quick-grid">
+        <div class="m-quick-card" onclick="M.showCreateDeck()">
+          <div class="m-qc-icon">➕</div>
+          <div class="m-qc-title">Yangi to'plam</div>
+          <div class="m-qc-sub">Karta to'plami</div>
+        </div>
+        <div class="m-quick-card" onclick="M.startQuick()">
+          <div class="m-qc-icon">⚡</div>
+          <div class="m-qc-title">Tezkor sessiya</div>
+          <div class="m-qc-sub">5 ta karta</div>
+        </div>
+      </div>
+      <div class="m-section">To'plamlar</div>
+      <div class="m-deck-list" id="m-home-decks"></div>
+    </div>
+
+    <!-- Decks list -->
+    <div class="m-page" id="mpage-decks">
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <div style="flex:1;display:flex;align-items:center;gap:8px;background:var(--m-surf);border:1px solid var(--m-border);border-radius:10px;padding:9px 13px;">
+          <span style="color:var(--m-text3)">🔍</span>
+          <input style="flex:1;background:none;border:none;outline:none;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;color:var(--m-text);" placeholder="Qidirish..." id="m-deck-search" oninput="M.filterDecks(this.value)">
+        </div>
+        <button class="m-btn m-btn-blue m-btn-sm" onclick="M.showCreateDeck()">+</button>
+      </div>
+      <div class="m-deck-list" id="m-decks-list"></div>
+      <div id="m-decks-empty" class="empty-state" style="display:none;color:var(--m-text2)">
+        <div class="empty-state-ico">📭</div>
+        <h3 style="color:var(--m-text)">To'plamlar yo'q</h3>
+        <p>Birinchi to'plamingizni yarating!</p>
+      </div>
+    </div>
+
+    <!-- Deck detail -->
+    <div class="m-page" id="mpage-deck-detail">
+      <button class="m-back-row" onclick="M.nav('decks')">← Orqaga</button>
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div class="m-deck-ico" id="m-dd-ico" style="width:50px;height:50px;border-radius:12px;">📚</div>
+        <div>
+          <div style="font-size:18px;font-weight:800;" id="m-dd-title">—</div>
+          <div style="font-size:12px;color:var(--m-text2);" id="m-dd-sub">—</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:16px;">
+        <button class="m-btn m-btn-blue m-btn-md" style="flex:2" onclick="M.startDeckSession()">▶ Boshlash</button>
+        <button class="m-btn m-btn-ghost m-btn-md" style="flex:1" onclick="M.showAddCard()">+ Karta</button>
+        <button class="m-btn m-btn-ghost m-btn-sm" onclick="M.editCurrentDeck()">✏️</button>
+        <button class="m-btn m-btn-danger m-btn-sm" onclick="M.deleteCurrentDeck()">🗑️</button>
+      </div>
+      <div class="m-section">Kartalar <span id="m-dd-count" style="color:var(--m-text3);font-weight:400;"></span></div>
+      <div class="m-card-list" id="m-dd-cards"></div>
+    </div>
+
+    <!-- Stats -->
+    <div class="m-page" id="mpage-stats">
+      <div class="m-stats-grid">
+        <div class="m-stat-box"><div class="m-stat-val" id="m-st-total">0</div><div class="m-stat-label">Jami kartalar</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:var(--c-blue2)" id="m-st-today">0</div><div class="m-stat-label">Bugun o'qildi</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:var(--c-amber)" id="m-st-streak">0🔥</div><div class="m-stat-label">Seriya</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:#34d399" id="m-st-acc">—</div><div class="m-stat-label">To'g'rilik</div></div>
+      </div>
+      <div class="m-chart">
+        <div class="m-chart-title">📅 So'nggi 7 kun</div>
+        <div class="m-bars" id="m-bars"></div>
+      </div>
+      <div class="m-section">⚠️ Eng qiyin kartalar</div>
+      <div class="m-card-list" id="m-hard-list" style="margin-bottom:16px;"></div>
+      <div class="m-section">📊 Holat bo'yicha</div>
+      <div class="m-stats-grid">
+        <div class="m-stat-box"><div class="m-stat-val" style="color:var(--c-blue2)" id="m-st-new">0</div><div class="m-stat-label">Yangi</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:#c084fc" id="m-st-lrn">0</div><div class="m-stat-label">O'rganilmoqda</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:#34d399" id="m-st-rev">0</div><div class="m-stat-label">Takrorlash</div></div>
+        <div class="m-stat-box"><div class="m-stat-val" style="color:#f87171" id="m-st-late">0</div><div class="m-stat-label">Kechikkan</div></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="m-page" id="mpage-settings">
+      <div class="m-settings-group">
+        <div class="m-sg-title">Profil</div>
+        <div class="m-setting-row" onclick="M.editName()">
+          <div class="m-sr-left"><span class="m-sr-icon">👤</span><div><div class="m-sr-title">Ism</div><div class="m-sr-sub" id="m-sname">—</div></div></div>
+          <span class="m-sr-val">→</span>
+        </div>
+      </div>
+      <div class="m-settings-group">
+        <div class="m-sg-title">O'qish</div>
+        <div class="m-setting-row" onclick="M.editLimit()">
+          <div class="m-sr-left"><span class="m-sr-icon">📅</span><div><div class="m-sr-title">Kunlik limit</div><div class="m-sr-sub">Yangi kartalar soni</div></div></div>
+          <span class="m-sr-val" id="m-slimit">20</span>
+        </div>
+        <div class="m-setting-row" style="cursor:default">
+          <div class="m-sr-left"><span class="m-sr-icon">🧠</span><div><div class="m-sr-title">Algoritm</div><div class="m-sr-sub">SM-2 usuli</div></div></div>
+          <span class="m-sr-val">SM-2</span>
+        </div>
+      </div>
+      <div class="m-settings-group">
+        <div class="m-sg-title">Eslatmalar</div>
+        <div class="m-setting-row" onclick="M.toggleNotif()">
+          <div class="m-sr-left"><span class="m-sr-icon">🔔</span><div><div class="m-sr-title">Kunlik eslatma</div><div class="m-sr-sub">Har kuni eslatma</div></div></div>
+          <button class="m-toggle on" id="m-notif-tog" onclick="event.stopPropagation();M.toggleNotif()"></button>
+        </div>
+        <div class="m-setting-row" onclick="M.editNotifTime()">
+          <div class="m-sr-left"><span class="m-sr-icon">⏰</span><div><div class="m-sr-title">Eslatma vaqti</div><div class="m-sr-sub">Har kuni shu vaqtda</div></div></div>
+          <span class="m-sr-val" id="m-stime">20:00</span>
+        </div>
+      </div>
+      <div class="m-settings-group">
+        <div class="m-sg-title">Ma'lumotlar</div>
+        <div class="m-setting-row" onclick="DB.exportData()"><div class="m-sr-left"><span class="m-sr-icon">📤</span><div><div class="m-sr-title">Eksport</div><div class="m-sr-sub">JSON sifatida saqlash</div></div></div><span style="color:var(--m-text3)">→</span></div>
+        <div class="m-setting-row" onclick="DB.triggerImport()"><div class="m-sr-left"><span class="m-sr-icon">📥</span><div><div class="m-sr-title">Import</div><div class="m-sr-sub">JSON fayldan yuklash</div></div></div><span style="color:var(--m-text3)">→</span></div>
+        <div class="m-setting-row" onclick="M.confirmReset()"><div class="m-sr-left"><span class="m-sr-icon">🗑️</span><div><div class="m-sr-title" style="color:#f87171">Barcha ma'lumotlarni tozalash</div><div class="m-sr-sub">Qaytarib bo'lmaydi!</div></div></div><span style="color:var(--m-text3)">→</span></div>
+      </div>
+      <div style="text-align:center;color:var(--m-text3);font-size:11px;font-family:'JetBrains Mono',monospace;margin-top:10px;">FlashLearn v2.0 · SM-2</div>
+    </div>
+  </div><!-- /m-pages -->
+
+  <!-- Bottom nav -->
+  <nav class="m-bottom-nav">
+    <button class="m-nav-btn active" data-mpage="home" onclick="M.nav('home')">
+      <span class="m-nav-icon">🏠</span>Bosh
+      <span class="m-nav-badge" id="m-due-badge" style="display:none">0</span>
+    </button>
+    <button class="m-nav-btn" data-mpage="decks" onclick="M.nav('decks')">
+      <span class="m-nav-icon">📚</span>To'plamlar
+    </button>
+    <button class="m-nav-btn" data-mpage="stats" onclick="M.nav('stats')">
+      <span class="m-nav-icon">📊</span>Statistika
+    </button>
+    <button class="m-nav-btn" data-mpage="settings" onclick="M.nav('settings')">
+      <span class="m-nav-icon">⚙️</span>Sozlamalar
+    </button>
+  </nav>
+
+  <!-- Mobile session -->
+  <div class="m-session" id="m-session">
+    <div class="m-sess-hdr">
+      <button class="m-sess-close" onclick="M.endSession()">✕</button>
+      <div class="m-sess-title" id="m-sess-title">Sessiya</div>
+      <div class="m-sess-prog" id="m-sess-prog">0 / 0</div>
+    </div>
+    <div class="m-prog-bar"><div class="m-prog-fill" id="m-prog-fill" style="width:0%"></div></div>
+    <div class="m-sess-body" id="m-sess-body"></div>
+  </div>
+
+  <!-- Mobile modal -->
+  <div class="m-modal-overlay" id="m-modal" onclick="if(event.target===this)M.closeModal()">
+    <div class="m-modal" id="m-modal-inner"></div>
+  </div>
+</div>
+
+<!-- Toast (shared) -->
+<div class="toast" id="toast"></div>
+<input type="file" id="file-input" accept=".json" style="display:none" onchange="DB.handleImport(event)">
+
+<script>
+'use strict';
+// ══════════════════════════════════════════
+// SHARED: DB + SM2 + UTILS
+// ══════════════════════════════════════════
+const isMobile = () => window.innerWidth < 900;
+
+const COLORS = ['#2563eb','#7c3aed','#db2777','#dc2626','#d97706','#059669','#0891b2','#4338ca'];
+const EMOJIS = ['📚','🗣️','📐','🔬','🌍','🎯','💡','📖','🎵','⚗️','🏆','🧠','🇺🇿','💻','🎨','🔢'];
+
+const DB = {
+  _d: null,
+  _key: 'fl_v2',
+  get defaults() {
+    return {
+      decks: [],
+      settings: { userName:"O'quvchi", dailyLimit:20, notifications:true, notifTime:'20:00' },
+      stats: { sessions:{}, streak:0, lastDate:null }
+    };
+  },
+  load() {
+    try { this._d = { ...this.defaults, ...JSON.parse(localStorage.getItem(this._key)||'{}') }; }
+    catch { this._d = { ...this.defaults }; }
+  },
+  save() { localStorage.setItem(this._key, JSON.stringify(this._d)); },
+  get() { return this._d; },
+  set(fn) { fn(this._d); this.save(); },
+  exportData() {
+    const data = { ...this._d, _images: IMG.exportAll(this._d.decks) };
+    const json = JSON.stringify(data, null, 2);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+    a.download = 'flashlearn-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('📤 Eksport muvaffaqiyatli!');
+  },
+  triggerImport() { document.getElementById('file-input').click(); },
+  handleImport(e) {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const imp = JSON.parse(ev.target.result);
+        if (!imp.decks) throw 0;
+        this.set(d => {
+          if (imp.decks) d.decks = imp.decks;
+          if (imp.settings) d.settings = {...d.settings,...imp.settings};
+          if (imp.stats) d.stats = {...d.stats,...imp.stats};
+        });
+        // Import images if present
+        if (imp._images) {
+          Object.entries(imp._images).forEach(([k,v]) => IMG.set(k, v));
+        }
+        D.refresh(); M.refresh();
+        toast('📥 Import muvaffaqiyatli!');
+      } catch { toast('❌ Noto\'g\'ri fayl!'); }
+    };
+    r.readAsText(f); e.target.value='';
+  }
+};
+
+// ── IMAGE STORE ──
+// Stores card images separately in localStorage to keep main data lean
+// Keys: fl_img_{cardId}_front  and  fl_img_{cardId}_back
+const IMG = {
+  _pfx: 'fl_img_',
+  set(cardId, side, base64) {
+    try {
+      if (base64) localStorage.setItem(this._pfx + cardId + '_' + side, base64);
+      else localStorage.removeItem(this._pfx + cardId + '_' + side);
+    } catch(e) {
+      // Storage full - warn user
+      toast('⚠️ Rasm saqlashda xatolik: xotira to\'la!');
+    }
+  },
+  get(cardId, side) {
+    return localStorage.getItem(this._pfx + cardId + '_' + side) || null;
+  },
+  del(cardId) {
+    localStorage.removeItem(this._pfx + cardId + '_front');
+    localStorage.removeItem(this._pfx + cardId + '_back');
+  },
+  delDeck(cards) {
+    cards.forEach(c => this.del(c.id));
+  },
+  // Read file as base64 data URL, resize if > 800px to save space
+  readFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 800;
+          let w = img.width, h = img.height;
+          if (w > MAX || h > MAX) {
+            const ratio = Math.min(MAX/w, MAX/h);
+            w = Math.round(w * ratio); h = Math.round(h * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  },
+  // Export all images as object for backup
+  exportAll(decks) {
+    const out = {};
+    decks.forEach(d => d.cards.forEach(c => {
+      ['front','back'].forEach(side => {
+        const v = this.get(c.id, side);
+        if (v) out[c.id + '_' + side] = v;
+      });
+    }));
+    return out;
+  }
+};
+
+const SM2 = {
+  calc(card, rating) {
+    const q = [1,3,5][rating];
+    let {interval=1, reps=0, ef=2.5} = card;
+    if (q>=3) { reps===0?interval=1:reps===1?interval=6:interval=Math.round(interval*ef); reps++; }
+    else { reps=0; interval=1; }
+    ef += 0.1-(5-q)*(0.08+(5-q)*0.02);
+    ef = Math.max(1.3, Math.round(ef*100)/100);
+    const next = new Date(); next.setDate(next.getDate()+interval);
+    return { interval, reps, ef, nextReview:next.toISOString(), status:reps===0?'learning':interval>=15?'review':'learning' };
+  }
+};
+
+const U = {
+  id() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); },
+  today() { return new Date().toDateString(); },
+  isDue(c) { return !c.nextReview || new Date(c.nextReview)<=new Date(); },
+  statusOf(c) {
+    if (!c.nextReview) return 'new';
+    if (!U.isDue(c)) return c.status||'learning';
+    if (!(c.reps||0)) return 'learning';
+    const d=new Date(c.nextReview), y=new Date(); y.setDate(y.getDate()-1);
+    return d<y ? 'late' : 'review';
+  },
+  statusColor(st) { return {new:'#3b82f6',learning:'#8b5cf6',review:'#10b981',late:'#ef4444'}[st]||'#888'; },
+  statusLabel(st) { return {new:'Yangi',learning:"O'rganilmoqda",review:'Takrorlash',late:'⚠️ Kechikkan'}[st]||st; },
+  shuffle(a) { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];} return b; },
+  esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+};
+
+function toast(msg, dur=2600) {
+  const el=document.getElementById('toast');
+  el.className='toast '+(isMobile()?'toast-mobile':'toast-desktop');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+function seedDemo(d) {
+  if (d.decks.length>0) return;
+  const past=(n)=>{const x=new Date();x.setDate(x.getDate()-n);return x.toISOString();};
+  d.decks=[
+    { id:'d1', name:"Ingliz tili — Asosiy so'zlar", desc:"Kundalik so'zlar", color:'#2563eb', emoji:'🗣️', created:new Date().toISOString(),
+      cards: [
+        {id:'c1',front:'Apple',back:'Olma',tags:["lug'at"],created:new Date().toISOString(),status:'review',interval:4,reps:3,ef:2.5,nextReview:past(1)},
+        {id:'c2',front:'Book',back:'Kitob',tags:["lug'at"],created:new Date().toISOString(),status:'review',interval:3,reps:2,ef:2.3,nextReview:past(2)},
+        {id:'c3',front:'House',back:'Uy',tags:["lug'at"],created:new Date().toISOString(),status:'learning',interval:1,reps:1,ef:2.5,nextReview:past(0)},
+        {id:'c4',front:'Water',back:'Suv',tags:[],created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null},
+        {id:'c5',front:"Friend",back:"Do'st",tags:[],created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null},
+      ]
+    },
+    { id:'d2', name:'Matematika formulalar', desc:'Geometriya va algebra', color:'#059669', emoji:'📐', created:new Date().toISOString(),
+      cards: [
+        {id:'c6',front:'Pifagor teoremasi',back:'a² + b² = c²',tags:['formula'],created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null},
+        {id:'c7',front:'Doira yuzasi',back:'S = π·r²',tags:['formula'],created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null},
+      ]
+    }
+  ];
+  d.stats.streak=3; d.stats.lastDate=U.today();
+  const y=new Date(); y.setDate(y.getDate()-1);
+  d.stats.sessions[y.toDateString()]={count:12,easy:7,med:3,hard:2};
+}
+
+// Shared color/emoji picker state
+let _selColor=COLORS[0], _selEmoji=EMOJIS[0], _editDeckId=null, _editCardId=null, _deckCtx=null;
+// Temp image state for modal (base64 strings, undefined=no change, null=remove)
+let _imgFront = undefined, _imgBack = undefined;
+
+// ── SHARED IMAGE HELPERS (called from modal HTML) ──
+function _imgPickFront(input) {
+  const file = input.files[0]; if (!file) return;
+  IMG.readFile(file).then(b64 => {
+    _imgFront = b64;
+    const area = document.getElementById('img-area-front') || document.getElementById('m-img-area-front');
+    if (area) _renderImgArea(area, b64, 'front', area.id.startsWith('m-'));
+  }).catch(() => toast('❌ Rasm yuklanmadi'));
+}
+function _imgPickBack(input) {
+  const file = input.files[0]; if (!file) return;
+  IMG.readFile(file).then(b64 => {
+    _imgBack = b64;
+    const area = document.getElementById('img-area-back') || document.getElementById('m-img-area-back');
+    if (area) _renderImgArea(area, b64, 'back', area.id.startsWith('m-'));
+  }).catch(() => toast('❌ Rasm yuklanmadi'));
+}
+function _imgRemove(side, isMob) {
+  if (side === 'front') _imgFront = null;
+  else _imgBack = null;
+  const id = (isMob ? 'm-' : '') + 'img-area-' + side;
+  const area = document.getElementById(id);
+  if (area) _renderImgArea(area, null, side, isMob);
+}
+function _renderImgArea(area, src, side, isMob) {
+  const pfx = isMob ? 'm-' : '';
+  if (src) {
+    area.className = pfx + 'img-upload-area has-img';
+    area.innerHTML = `<img src="${src}" alt=""><button class="${pfx}img-remove-btn" onclick="event.stopPropagation();_imgRemove('${side}',${isMob})" title="O'chirish">✕</button>`;
+  } else {
+    area.className = pfx + 'img-upload-area';
+    area.innerHTML = `<div class="${pfx}img-placeholder"><span class="${pfx}img-placeholder-icon">🖼️</span><span>Rasm yuklash</span><small>JPG, PNG, WEBP</small></div>`;
+  }
+}
+function _buildImgAreaHtml(side, existingSrc, isMob) {
+  const pfx = isMob ? 'm-' : '';
+  const inputId = (isMob ? 'mm-' : 'dm-') + 'img-' + side;
+  const areaId  = (isMob ? 'm-' : '') + 'img-area-' + side;
+  const fnPick  = side === 'front' ? '_imgPickFront' : '_imgPickBack';
+  const hasImg  = !!existingSrc;
+  return `
+    <div class="${pfx}img-upload-area${hasImg?' has-img':''}" id="${areaId}" onclick="document.getElementById('${inputId}').click()">
+      ${hasImg
+        ? `<img src="${existingSrc}" alt=""><button class="${pfx}img-remove-btn" onclick="event.stopPropagation();_imgRemove('${side}',${isMob})" title="O'chirish">✕</button>`
+        : `<div class="${pfx}img-placeholder"><span class="${pfx}img-placeholder-icon">🖼️</span><span>Rasm yuklash (ixtiyoriy)</span><small>JPG, PNG, WEBP · max 800px</small></div>`
+      }
+    </div>
+    <input type="file" id="${inputId}" accept="image/*" style="display:none" onchange="${fnPick}(this)">`;
+}
+
+// ══════════════════════════════════════════
+// DESKTOP MODULE
+// ══════════════════════════════════════════
+const D = {
+  view: 'dashboard',
+  deckId: null,
+  prevView: 'decks',
+  sess: {cards:[],idx:0,flipped:false,res:{easy:0,med:0,hard:0},title:''},
+
+  nav(v) {
+    if(v!=='deck-detail') this.prevView=this.view;
+    this.view=v;
+    document.querySelectorAll('.d-nav-item').forEach(b=>b.classList.toggle('active',b.dataset.dview===v));
+    document.querySelectorAll('.d-view').forEach(el=>el.classList.toggle('active',el.id==='dview-'+v));
+    const bc=document.getElementById('d-breadcrumb');
+    const titles={dashboard:'Boshqaruv paneli',decks:"To'plamlar",'deck-detail':"To'plam tafsiloti",stats:'Statistika',settings:'Sozlamalar'};
+    bc.innerHTML=`<span>${titles[v]||v}</span>`;
+    const ab=document.getElementById('d-main-action');
+    if(v==='deck-detail'){ab.textContent='+ Karta qo\'shish';ab.onclick=()=>D.showAddCardModal();}
+    else{ab.textContent="+ Yangi to'plam";ab.onclick=()=>D.showCreateDeckModal();}
+    if(v==='dashboard')this.renderDashboard();
+    else if(v==='decks')this.renderDecks();
+    else if(v==='deck-detail')this.renderDetail();
+    else if(v==='stats')this.renderStats();
+    else if(v==='settings')this.renderSettings();
+    document.getElementById('d-content').scrollTop=0;
+  },
+
+  refresh() { this.nav(this.view); this.updateSidebar(); },
+
+  updateSidebar() {
+    const data=DB.get();
+    let due=0,total=0;
+    data.decks.forEach(d=>d.cards.forEach(c=>{total++;if(U.isDue(c))due++;}));
+    const b=document.getElementById('d-due-badge');
+    b.textContent=due; b.style.display=due>0?'':'none';
+    document.getElementById('d-streak-num').textContent=data.stats.streak||0;
+    document.getElementById('d-total-label').textContent=total+' karta jami';
+  },
+
+  renderDashboard() {
+    this.updateSidebar();
+    const data=DB.get();
+    let total=0,due=0,newC=0,lateC=0,revC=0,lrnC=0;
+    data.decks.forEach(d=>d.cards.forEach(c=>{
+      total++;const st=U.statusOf(c);
+      if(st==='new')newC++;else if(st==='learning')lrnC++;else if(st==='review')revC++;else if(st==='late')lateC++;
+      if(U.isDue(c)){due++;}
+    }));
+    const today=U.today(); const s=(data.stats.sessions||{})[today]||{};
+    const acc=s.count?Math.round(((s.easy||0)+(s.med||0))/s.count*100):null;
+
+    const kpi=[
+      {icon:'📋',bg:'#eff6ff',val:due,label:'Bugun takrorlash',trend:`${newC} yangi · ${lateC} kechikkan`,trendColor:lateC>0?'#dc2626':'#059669'},
+      {icon:'🃏',bg:'#ecfdf5',val:total,label:'Jami kartalar',trend:`${data.decks.length} to'plam`,trendColor:'#059669'},
+      {icon:'🔥',bg:'#fffbeb',val:(data.stats.streak||0)+'🔥',label:'Ketma-ket kun',trend:'davomiylik rekordi',trendColor:'#d97706'},
+      {icon:'🎯',bg:'#f5f3ff',val:acc!==null?acc+'%':'—',label:"Bugungi to'g'rilik",trend:s.count?(s.count+' karta o\'qildi'):'Hali sessiya yo\'q',trendColor:'#7c3aed'},
+    ];
+    document.getElementById('d-kpi-grid').innerHTML=kpi.map(k=>`
+      <div class="kpi-card">
+        <div class="kpi-icon" style="background:${k.bg}">${k.icon}</div>
+        <div>
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-label">${k.label}</div>
+          <div class="kpi-trend" style="color:${k.trendColor}">${k.trend}</div>
+        </div>
+      </div>`).join('');
+
+    // Week chart
+    this._renderWeekChart('d-week-chart');
+
+    // Donut (status)
+    let statCounts={new:0,learning:0,review:0,late:0};
+    data.decks.forEach(d=>d.cards.forEach(c=>{const st=U.statusOf(c);statCounts[st]=(statCounts[st]||0)+1;}));
+    const tot2=Object.values(statCounts).reduce((a,b)=>a+b,0)||1;
+    const colors={new:'#3b82f6',learning:'#8b5cf6',review:'#10b981',late:'#ef4444'};
+    const labels={new:'Yangi',learning:"O'rganilmoqda",review:'Takrorlash',late:'Kechikkan'};
+    let offset=0; const r=40,cx=54,cy=54;
+    const slices=Object.entries(statCounts).map(([k,v])=>{
+      const pct=v/tot2; const angle=pct*360; const rad=(offset+angle/2)*Math.PI/180;
+      const large=angle>180?1:0;
+      const x1=cx+r*Math.sin(offset*Math.PI/180); const y1=cy-r*Math.cos(offset*Math.PI/180);
+      offset+=angle;
+      const x2=cx+r*Math.sin(offset*Math.PI/180); const y2=cy-r*Math.cos(offset*Math.PI/180);
+      return v>0?`<path d="M${cx},${cy} L${x1},${y1} A${r},${r} 0 ${large},1 ${x2},${y2} Z" fill="${colors[k]}"/>`:''
+    }).join('');
+    document.getElementById('d-donut-wrap').innerHTML=`
+      <svg width="108" height="108" viewBox="0 0 108 108">
+        <circle cx="54" cy="54" r="40" fill="#f4f6fa"/>
+        ${slices}
+        <circle cx="54" cy="54" r="24" fill="#ffffff"/>
+        <text x="54" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#1a2035">${total}</text>
+        <text x="54" y="64" text-anchor="middle" font-size="9" fill="#9aaac0">jami</text>
+      </svg>
+      <div class="donut-legend">
+        ${Object.entries(statCounts).map(([k,v])=>`
+          <div class="dl-item">
+            <div class="dl-dot" style="background:${colors[k]}"></div>
+            <span class="dl-label">${labels[k]}</span>
+            <span class="dl-val" style="color:${colors[k]};margin-left:8px">${v}</span>
+          </div>`).join('')}
+      </div>`;
+
+    // Table
+    document.getElementById('d-dash-table').innerHTML=data.decks.length===0
+      ?'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--c-text3)">To\'plamlar yo\'q</td></tr>'
+      :data.decks.map(deck=>{
+        const due2=deck.cards.filter(c=>U.isDue(c)).length;
+        return `<tr onclick="D.openDeck('${deck.id}')" style="cursor:pointer">
+          <td class="td-emoji"><span style="background:${deck.color}22;padding:5px 7px;border-radius:7px">${deck.emoji}</span></td>
+          <td class="td-name">${U.esc(deck.name)}</td>
+          <td>${deck.cards.length}</td>
+          <td><span style="color:${due2>0?'#d97706':'#059669'};font-weight:700">${due2>0?due2:'✅'}</span></td>
+          <td>${this._statusPills(deck.cards)}</td>
+          <td class="td-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-sm btn-secondary" onclick="D.openDeck('${deck.id}')">Ochish</button>
+            <button class="btn btn-sm btn-secondary" onclick="D.editDeckModal('${deck.id}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="D.deleteDeck('${deck.id}')">🗑️</button>
+          </td>
+        </tr>`;}).join('');
+  },
+
+  _statusPills(cards) {
+    const c={new:0,learning:0,review:0,late:0};
+    cards.forEach(x=>{const s=U.statusOf(x);c[s]=(c[s]||0)+1;});
+    const map={new:['pill-new','Yangi'],learning:['pill-lrn',"O'rganilmoqda"],review:['pill-rev','Takrorlash'],late:['pill-late','Kechikkan']};
+    return Object.entries(c).filter(([,v])=>v>0)
+      .map(([k,v])=>`<span class="pill ${map[k][0]}">${v} ${map[k][1]}</span>`).join(' ');
+  },
+
+  _renderWeekChart(elId) {
+    const data=DB.get(); const sessions=data.stats.sessions||{};
+    const days=['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+    const vals=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{d,v:(sessions[d.toDateString()]||{}).count||0};});
+    const max=Math.max(1,...vals.map(x=>x.v));
+    document.getElementById(elId).innerHTML=vals.map((x,i)=>`
+      <div class="ba-col">
+        ${x.v>0?`<div class="ba-num">${x.v}</div>`:'<div class="ba-num" style="opacity:0">0</div>'}
+        <div class="ba-fill" style="height:${Math.max(4,x.v/max*80)}px;background:${i===6?'#3b82f6':'#bfdbfe'}"></div>
+        <div class="ba-lbl">${days[x.d.getDay()]}</div>
+      </div>`).join('');
+  },
+
+  renderDecks(q='') {
+    const data=DB.get();
+    const decks=q?data.decks.filter(d=>d.name.toLowerCase().includes(q.toLowerCase())):data.decks;
+    document.getElementById('d-decks-empty').style.display=decks.length?'none':'block';
+    document.getElementById('d-decks-table').innerHTML=decks.length===0?''
+      :decks.map(deck=>{
+        const due=deck.cards.filter(c=>U.isDue(c)).length;
+        return `<tr onclick="D.openDeck('${deck.id}')" style="cursor:pointer">
+          <td class="td-emoji"><span style="background:${deck.color}22;padding:5px 7px;border-radius:7px">${deck.emoji}</span></td>
+          <td class="td-name">${U.esc(deck.name)}</td>
+          <td style="color:var(--c-text3);font-size:12px;">${U.esc(deck.desc||'—')}</td>
+          <td>${deck.cards.length}</td>
+          <td><span style="color:${due>0?'#d97706':'#059669'};font-weight:700">${due>0?due:'✅'}</span></td>
+          <td>${this._statusPills(deck.cards)}</td>
+          <td class="td-actions" onclick="event.stopPropagation()">
+            <button class="btn btn-sm btn-primary" onclick="D.openDeck('${deck.id}')">Ochish</button>
+            <button class="btn btn-sm btn-secondary" onclick="D.editDeckModal('${deck.id}')">✏️</button>
+            <button class="btn btn-sm btn-danger" onclick="D.deleteDeck('${deck.id}')">🗑️</button>
+          </td>
+        </tr>`;}).join('');
+  },
+  filterDecks(q) { this.renderDecks(q); },
+
+  openDeck(id) { this.deckId=id; this.nav('deck-detail'); },
+
+  renderDetail() {
+    const data=DB.get(); const deck=data.decks.find(d=>d.id===this.deckId);
+    if(!deck){this.nav('decks');return;}
+    const ico=document.getElementById('d-dd-ico');
+    ico.textContent=deck.emoji; ico.style.background=deck.color+'22';
+    document.getElementById('d-dd-title').textContent=deck.name;
+    document.getElementById('d-dd-sub').textContent=(deck.desc||'')+' · '+deck.cards.length+' karta';
+    const el=document.getElementById('d-dd-cards');
+    if(!deck.cards.length){el.innerHTML='<div class="empty-state"><div class="empty-state-ico">📝</div><h3>Kartalar yo\'q</h3><p>Birinchi kartangizni qo\'shing!</p></div>';return;}
+    el.innerHTML=deck.cards.map(c=>{
+      const st=U.statusOf(c); const col=U.statusColor(st);
+      const imgF=IMG.get(c.id,'front'); const imgB=IMG.get(c.id,'back');
+      const thumb=imgF||imgB;
+      return `<div class="d-card-row">
+        <div class="d-card-dot" style="background:${col}"></div>
+        ${thumb?`<img src="${thumb}" class="card-img-thumb" alt="">`:''}
+        <div style="flex:1;min-width:0">
+          <div class="d-card-front">${U.esc(c.front)}</div>
+          <div class="d-card-back">${U.esc(c.back)}</div>
+          ${c.tags?.length?`<div class="d-card-tags">${c.tags.map(t=>`<span class="d-tag">${U.esc(t)}</span>`).join('')}</div>`:''}
+          <div class="d-card-meta" style="color:${col}">${U.statusLabel(st)} · ${c.reps||0}× · EF:${c.ef||2.5}${imgF||imgB?' · 🖼️':''}</div>
+        </div>
+        <div class="d-card-actions">
+          <button class="icon-btn" onclick="D.editCard('${deck.id}','${c.id}')">✏️</button>
+          <button class="icon-btn del" onclick="D.deleteCard('${deck.id}','${c.id}')">🗑️</button>
+        </div>
+      </div>`;}).join('');
+  },
+
+  renderStats() {
+    const data=DB.get();
+    let total=0,newC=0,lrnC=0,revC=0,lateC=0;
+    data.decks.forEach(d=>d.cards.forEach(c=>{total++;const st=U.statusOf(c);if(st==='new')newC++;else if(st==='learning')lrnC++;else if(st==='review')revC++;else if(st==='late')lateC++;}));
+    const today=U.today(); const s=(data.stats.sessions||{})[today]||{};
+    const acc=s.count?Math.round(((s.easy||0)+(s.med||0))/s.count*100):null;
+    document.getElementById('d-stats-kpi').innerHTML=[
+      {icon:'🃏',bg:'#eff6ff',val:total,label:'Jami kartalar'},
+      {icon:'📅',bg:'#ecfdf5',val:s.count||0,label:'Bugun o\'qildi'},
+      {icon:'🔥',bg:'#fffbeb',val:(data.stats.streak||0)+'🔥',label:'Seriya'},
+      {icon:'🎯',bg:'#f5f3ff',val:acc!==null?acc+'%':'—',label:"To'g'rilik"},
+    ].map(k=>`<div class="kpi-card"><div class="kpi-icon" style="background:${k.bg}">${k.icon}</div><div><div class="kpi-val">${k.val}</div><div class="kpi-label">${k.label}</div></div></div>`).join('');
+    this._renderWeekChart('d-stats-chart');
+    // Hard cards
+    const allCards=[];
+    data.decks.forEach(d=>d.cards.forEach(c=>{if((c.reps||0)>0)allCards.push({...c,_dn:d.name});}));
+    allCards.sort((a,b)=>(a.ef||2.5)-(b.ef||2.5));
+    document.getElementById('d-hard-list').innerHTML=allCards.length===0
+      ?'<p style="color:var(--c-text3);font-size:13px;">Hali qiyin kartalar yo\'q</p>'
+      :allCards.slice(0,6).map((c,i)=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--c-border)">
+          <div style="width:22px;height:22px;border-radius:50%;background:var(--c-bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--c-text3);flex-shrink:0">${i+1}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${U.esc(c.front.slice(0,50))}</div><div style="font-size:11px;color:var(--c-text3)">${U.esc(c._dn)}</div></div>
+          <div style="font-size:12px;font-family:'JetBrains Mono',monospace;color:var(--c-red)">${c.ef}</div>
+        </div>`).join('');
+  },
+
+  renderSettings() {
+    const s=DB.get().settings;
+    document.getElementById('d-sname').textContent=s.userName;
+    document.getElementById('d-slimit').textContent=s.dailyLimit;
+    document.getElementById('d-stime').textContent=s.notifTime;
+    document.getElementById('d-notif-tog').className='d-toggle'+(s.notifications?' on':'');
+  },
+
+  // ── SESSION ──
+  startAllSession() {
+    const data=DB.get(); let cards=[];
+    data.decks.forEach(d=>d.cards.filter(c=>U.isDue(c)).forEach(c=>cards.push({...c,_dk:d.id})));
+    if(!cards.length){toast("Bugun takrorlaydigan karta yo'q!");return;}
+    this._run(U.shuffle(cards),'Bugungi takrorlash');
+  },
+  startDeckSession() {
+    const data=DB.get(); const deck=data.decks.find(d=>d.id===this.deckId);
+    if(!deck) return;
+    const cards=deck.cards.filter(c=>U.isDue(c)).map(c=>({...c,_dk:deck.id}));
+    if(!cards.length){toast("Bu to'plamda bugun karta yo'q!");return;}
+    this._run(U.shuffle(cards),deck.emoji+' '+deck.name);
+  },
+  _run(cards,title) {
+    this.sess={cards,idx:0,flipped:false,res:{easy:0,med:0,hard:0},title};
+    document.getElementById('d-sess-title').textContent=title;
+    document.getElementById('d-session').classList.add('open');
+    document.body.style.overflow='hidden';
+    this._showCard();
+  },
+  _showCard() {
+    if(this.sess.idx>=this.sess.cards.length){this._showResult();return;}
+    const c=this.sess.cards[this.sess.idx]; this.sess.flipped=false;
+    const pct=(this.sess.idx/this.sess.cards.length*100).toFixed(0);
+    document.getElementById('d-prog-fill').style.width=pct+'%';
+    document.getElementById('d-sess-prog').textContent=(this.sess.idx+1)+' / '+this.sess.cards.length;
+    const tags=(c.tags||[]).map(t=>`<span class="d-tag">${U.esc(t)}</span>`).join('');
+    const nxt=(c.interval||1); const ef=c.ef||2.5;
+    const imgFront=IMG.get(c.id,'front'); const imgBack=IMG.get(c.id,'back');
+    document.getElementById('d-sess-body').innerHTML=`
+      <div class="d-card-arena">
+        <div class="d-fc-wrap" onclick="D._flip()" id="d-fc-wrap">
+          <div class="d-fc" id="d-fc">
+            <div class="d-fc-face">
+              <div class="d-fc-label">Savol</div>
+              ${imgFront?`<img src="${imgFront}" class="fc-img" alt="">`:''}
+              <div class="d-fc-text">${U.esc(c.front)}</div>
+              ${tags?`<div class="d-fc-tags">${tags}</div>`:''}
+              <div class="d-fc-hint">Space yoki bosib aylantiring</div>
+            </div>
+            <div class="d-fc-face d-fc-back">
+              <div class="d-fc-label">Javob</div>
+              ${imgBack?`<img src="${imgBack}" class="fc-img" alt="">`:''}
+              <div class="d-fc-text">${U.esc(c.back)}</div>
+            </div>
+          </div>
+        </div>
+        <div class="d-flip-prompt" id="d-flip-prompt">👆 Javobni ko'rish uchun bosing yoki Space tugmasi</div>
+        <div class="d-sess-hint">Klaviatura: Space — aylantirish · 1 Qiyin · 2 O'rtacha · 3 Oson · Esc — chiqish</div>
+      </div>
+      <div class="d-card-side">
+        <div style="background:var(--c-bg);border:1px solid var(--c-border);border-radius:12px;padding:16px;font-size:12px;color:var(--c-text2)">
+          <div style="font-weight:700;margin-bottom:10px;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--c-text3)">Karta ma'lumoti</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Takrorlashlar</span><strong>${c.reps||0}</strong></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px"><span>Interval</span><strong>${nxt} kun</strong></div>
+          <div style="display:flex;justify-content:space-between"><span>Osonlik</span><strong>${ef}</strong></div>
+        </div>
+        <div class="d-rate-btns" id="d-rate-btns">
+          <button class="d-rb rb-hard" onclick="D._rate(0)"><span class="d-rb-ico">😓</span><div class="d-rb-info"><div class="d-rb-label">Qiyin</div><div class="d-rb-sub">interval qayta boshlanadi</div></div><div class="d-rb-key">1</div></button>
+          <button class="d-rb rb-mid" onclick="D._rate(1)"><span class="d-rb-ico">🤔</span><div class="d-rb-info"><div class="d-rb-label">O'rtacha</div><div class="d-rb-sub">+${Math.max(2,Math.round(nxt*2.5))} kun</div></div><div class="d-rb-key">2</div></button>
+          <button class="d-rb rb-easy" onclick="D._rate(2)"><span class="d-rb-ico">😊</span><div class="d-rb-info"><div class="d-rb-label">Oson</div><div class="d-rb-sub">+${Math.round(nxt*ef)} kun</div></div><div class="d-rb-key">3</div></button>
+        </div>
+      </div>`;
+  },
+  _flip() {
+    if(this.sess.flipped) return; this.sess.flipped=true;
+    document.getElementById('d-fc')?.classList.add('flipped');
+    document.getElementById('d-rate-btns')?.classList.add('show');
+    const p=document.getElementById('d-flip-prompt'); if(p)p.style.display='none';
+  },
+  _rate(r) {
+    if(!this.sess.flipped){this._flip();return;}
+    const c=this.sess.cards[this.sess.idx]; const res=SM2.calc(c,r);
+    DB.set(d=>{const dk=d.decks.find(x=>x.id===c._dk);if(dk){const card=dk.cards.find(x=>x.id===c.id);if(card)Object.assign(card,res);}});
+    if(r===0)this.sess.res.hard++;else if(r===1)this.sess.res.med++;else this.sess.res.easy++;
+    this.sess.idx++; this._showCard();
+  },
+  _showResult() {
+    const data=DB.get(); const today=U.today();
+    if(data.stats.lastDate!==today){
+      const y=new Date();y.setDate(y.getDate()-1);
+      DB.set(d=>{d.stats.streak=d.stats.lastDate===y.toDateString()?(d.stats.streak||0)+1:1;d.stats.lastDate=today;});
+    }
+    const total=this.sess.res.easy+this.sess.res.med+this.sess.res.hard;
+    DB.set(d=>{if(!d.stats.sessions)d.stats.sessions={};const s=d.stats.sessions[today]||{count:0,easy:0,med:0,hard:0};s.count+=total;s.easy+=this.sess.res.easy;s.med+=this.sess.res.med;s.hard+=this.sess.res.hard;d.stats.sessions[today]=s;});
+    const acc=total?Math.round((this.sess.res.easy+this.sess.res.med)/total*100):0;
+    document.getElementById('d-prog-fill').style.width='100%';
+    document.getElementById('d-sess-prog').textContent=total+' / '+total;
+    document.getElementById('d-sess-body').innerHTML=`
+      <div class="d-result">
+        <div class="d-result-ico">${acc>=80?'🎉':acc>=55?'💪':'📖'}</div>
+        <div class="d-result-title">${acc>=80?"Ajoyib natija!":acc>=55?"Yaxshi ish!":"Davom eting!"}</div>
+        <div class="d-result-sub">${total} ta karta takrorlandi · To'g'rilik: ${acc}%</div>
+        <div class="d-result-grid">
+          <div class="d-rg-box"><div class="d-rg-val" style="color:#10b981">${this.sess.res.easy}</div><div class="d-rg-label">Oson</div></div>
+          <div class="d-rg-box"><div class="d-rg-val" style="color:#d97706">${this.sess.res.med}</div><div class="d-rg-label">O'rtacha</div></div>
+          <div class="d-rg-box"><div class="d-rg-val" style="color:#dc2626">${this.sess.res.hard}</div><div class="d-rg-label">Qiyin</div></div>
+        </div>
+        <button class="btn btn-lg btn-primary" onclick="D.endSession()">✓ Tugatish</button>
+      </div>`;
+  },
+  endSession() {
+    document.getElementById('d-session').classList.remove('open');
+    document.body.style.overflow='';
+    this.refresh();
+  },
+
+  // ── MODALS ──
+  _modal(html) { document.getElementById('d-modal-inner').innerHTML=html; document.getElementById('d-modal').classList.add('open'); setTimeout(()=>{const el=document.getElementById('d-modal-inner').querySelector('input,textarea');if(el){el.focus();el.select&&el.select();}},80); },
+  closeModal() { document.getElementById('d-modal').classList.remove('open'); },
+
+  showCreateDeckModal() {
+    _editDeckId=null; _selColor=COLORS[Math.floor(Math.random()*COLORS.length)]; _selEmoji=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    this._modal(`<div class="d-modal-title">Yangi to'plam yaratish</div>
+      <div class="form-group"><label class="form-label">Nom *</label><input class="form-input" id="dm-name" placeholder="To'plam nomi..."></div>
+      <div class="form-group"><label class="form-label">Izoh</label><input class="form-input" id="dm-desc" placeholder="Tavsif..."></div>
+      <div class="form-group"><label class="form-label">Rang</label><div class="color-row" id="dm-colors">${this._colorPicks()}</div></div>
+      <div class="form-group"><label class="form-label">Emoji</label><div class="emoji-row" id="dm-emojis">${this._emojiPicks()}</div></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D.saveDeck()">Yaratish ✓</button></div>`);
+  },
+  editDeckModal(id) {
+    const deck=DB.get().decks.find(d=>d.id===id); if(!deck) return;
+    _editDeckId=id; _selColor=deck.color; _selEmoji=deck.emoji;
+    this._modal(`<div class="d-modal-title">To'plamni tahrirlash</div>
+      <div class="form-group"><label class="form-label">Nom *</label><input class="form-input" id="dm-name" value="${U.esc(deck.name)}"></div>
+      <div class="form-group"><label class="form-label">Izoh</label><input class="form-input" id="dm-desc" value="${U.esc(deck.desc||'')}"></div>
+      <div class="form-group"><label class="form-label">Rang</label><div class="color-row" id="dm-colors">${this._colorPicks()}</div></div>
+      <div class="form-group"><label class="form-label">Emoji</label><div class="emoji-row" id="dm-emojis">${this._emojiPicks()}</div></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D.saveDeck()">Saqlash ✓</button></div>`);
+  },
+  editCurrentDeck() { if(this.deckId) this.editDeckModal(this.deckId); },
+  saveDeck() {
+    const name=document.getElementById('dm-name')?.value.trim(); if(!name){toast('❗ Nom kiriting!');return;}
+    const desc=document.getElementById('dm-desc')?.value.trim()||'';
+    DB.set(d=>{if(_editDeckId){const dk=d.decks.find(x=>x.id===_editDeckId);if(dk){dk.name=name;dk.desc=desc;dk.color=_selColor;dk.emoji=_selEmoji;}}else{d.decks.push({id:U.id(),name,desc,color:_selColor,emoji:_selEmoji,cards:[],created:new Date().toISOString()});}});
+    this.closeModal(); toast(_editDeckId?"✅ To'plam yangilandi!":"✅ To'plam yaratildi!"); this.refresh();
+  },
+  deleteDeck(id) {
+    const dk=DB.get().decks.find(d=>d.id===id); if(!dk) return;
+    this._modal(`<div class="d-modal-title">To'plamni o'chirish</div>
+      <p style="color:var(--c-text2);font-size:14px;margin-bottom:20px;">"<strong>${U.esc(dk.name)}</strong>" va ${dk.cards.length} ta karta o'chiriladi.</p>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-danger" onclick="D._doDel('${id}')">O'chirish 🗑️</button></div>`);
+  },
+  _doDel(id) { const dk=DB.get().decks.find(d=>d.id===id); if(dk) IMG.delDeck(dk.cards); DB.set(d=>{d.decks=d.decks.filter(x=>x.id!==id);}); this.closeModal(); toast("🗑️ To'plam o'chirildi"); if(this.deckId===id){this.deckId=null;this.nav('decks');}else this.refresh(); },
+  deleteCurrentDeck() { if(this.deckId) this.deleteDeck(this.deckId); },
+
+  showAddCardModal() {
+    _editCardId=null; _deckCtx=this.deckId; _imgFront=undefined; _imgBack=undefined;
+    this._modal(`<div class="d-modal-title">Yangi karta qo'shish</div>
+      <div class="form-group"><label class="form-label">Savol *</label><textarea class="form-input" id="dm-front" placeholder="Savolingizni yozing..."></textarea></div>
+      <div class="form-group"><label class="form-label">Old tomon rasmi</label>${_buildImgAreaHtml('front',null,false)}</div>
+      <div class="form-group"><label class="form-label">Javob *</label><textarea class="form-input" id="dm-back" placeholder="Javobni yozing..."></textarea></div>
+      <div class="form-group"><label class="form-label">Orqa tomon rasmi</label>${_buildImgAreaHtml('back',null,false)}</div>
+      <div class="form-group"><label class="form-label">Teglar (vergul bilan)</label><input class="form-input" id="dm-tags" placeholder="grammatika, fe'l..."></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D.saveCard()">Qo'shish ✓</button></div>`);
+  },
+  editCard(deckId,cardId) {
+    const dk=DB.get().decks.find(d=>d.id===deckId); const c=dk?.cards.find(x=>x.id===cardId); if(!c) return;
+    _editCardId=cardId; _deckCtx=deckId;
+    _imgFront=undefined; _imgBack=undefined; // undefined = no change unless user acts
+    const exFront=IMG.get(cardId,'front'); const exBack=IMG.get(cardId,'back');
+    // Pre-load existing into temp state so remove works correctly
+    if(exFront) _imgFront=exFront; if(exBack) _imgBack=exBack;
+    this._modal(`<div class="d-modal-title">Kartani tahrirlash</div>
+      <div class="form-group"><label class="form-label">Savol *</label><textarea class="form-input" id="dm-front">${U.esc(c.front)}</textarea></div>
+      <div class="form-group"><label class="form-label">Old tomon rasmi</label>${_buildImgAreaHtml('front',exFront,false)}</div>
+      <div class="form-group"><label class="form-label">Javob *</label><textarea class="form-input" id="dm-back">${U.esc(c.back)}</textarea></div>
+      <div class="form-group"><label class="form-label">Orqa tomon rasmi</label>${_buildImgAreaHtml('back',exBack,false)}</div>
+      <div class="form-group"><label class="form-label">Teglar</label><input class="form-input" id="dm-tags" value="${U.esc((c.tags||[]).join(', '))}"></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D.saveCard()">Saqlash ✓</button></div>`);
+  },
+  saveCard() {
+    const front=document.getElementById('dm-front')?.value.trim(); const back=document.getElementById('dm-back')?.value.trim();
+    if(!front||!back){toast('❗ Savol va javob kiriting!');return;}
+    const tags=(document.getElementById('dm-tags')?.value||'').split(',').map(t=>t.trim()).filter(Boolean);
+    let savedId = _editCardId;
+    DB.set(d=>{const dk=d.decks.find(x=>x.id===_deckCtx);if(!dk)return;
+      if(_editCardId){const c=dk.cards.find(x=>x.id===_editCardId);if(c){c.front=front;c.back=back;c.tags=tags;}}
+      else{const nc={id:U.id(),front,back,tags,created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null};dk.cards.push(nc);savedId=nc.id;}
+    });
+    // Save images
+    if(_imgFront!==undefined) IMG.set(savedId,'front',_imgFront||'');
+    if(_imgBack!==undefined) IMG.set(savedId,'back',_imgBack||'');
+    this.closeModal(); toast(_editCardId?"✅ Karta yangilandi!":"✅ Karta qo'shildi!"); this.renderDetail();
+  },
+  deleteCard(deckId,cardId) {
+    this._modal(`<div class="d-modal-title">Kartani o'chirish</div>
+      <p style="color:var(--c-text2);font-size:14px;margin-bottom:20px;">Bu kartani o'chirasizmi?</p>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-danger" onclick="D._doDelCard('${deckId}','${cardId}')">O'chirish 🗑️</button></div>`);
+  },
+  _doDelCard(deckId,cardId) { IMG.del(cardId); DB.set(d=>{const dk=d.decks.find(x=>x.id===deckId);if(dk)dk.cards=dk.cards.filter(x=>x.id!==cardId);}); this.closeModal(); toast("🗑️ Karta o'chirildi"); this.renderDetail(); },
+
+  editNameModal() {
+    const name=DB.get().settings.userName;
+    this._modal(`<div class="d-modal-title">Ismni o'zgartirish</div>
+      <div class="form-group"><label class="form-label">Ism</label><input class="form-input" id="dm-uname" value="${U.esc(name)}"></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D._saveName()">Saqlash ✓</button></div>`);
+  },
+  _saveName() { const v=document.getElementById('dm-uname')?.value.trim(); if(!v)return; DB.set(d=>d.settings.userName=v); this.closeModal(); this.renderSettings(); toast('✅ Ism yangilandi!'); },
+  editLimitModal() {
+    const lim=DB.get().settings.dailyLimit;
+    this._modal(`<div class="d-modal-title">Kunlik limit</div>
+      <div class="form-group"><label class="form-label">Kuniga yangi kartalar soni</label><input class="form-input" type="number" id="dm-lim" min="1" max="200" value="${lim}"></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D._saveLimit()">Saqlash ✓</button></div>`);
+  },
+  _saveLimit() { const v=parseInt(document.getElementById('dm-lim')?.value); if(!v||v<1)return; DB.set(d=>d.settings.dailyLimit=v); this.closeModal(); this.renderSettings(); toast('✅ Limit yangilandi!'); },
+  editNotifTimeModal() {
+    const t=DB.get().settings.notifTime;
+    this._modal(`<div class="d-modal-title">Eslatma vaqti</div>
+      <div class="form-group"><label class="form-label">Har kuni shu vaqtda</label><input class="form-input" type="time" id="dm-time" value="${t}"></div>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-primary" onclick="D._saveTime()">Saqlash ✓</button></div>`);
+  },
+  _saveTime() { const v=document.getElementById('dm-time')?.value; if(!v)return; DB.set(d=>d.settings.notifTime=v); this.closeModal(); this.renderSettings(); toast('✅ Vaqt yangilandi!'); },
+  toggleNotif() { DB.set(d=>d.settings.notifications=!d.settings.notifications); this.renderSettings(); },
+  confirmReset() {
+    this._modal(`<div class="d-modal-title" style="color:var(--c-red)">Barcha ma'lumotlarni tozalash</div>
+      <p style="color:var(--c-text2);font-size:14px;margin-bottom:20px;">Barcha to'plamlar, kartalar va statistika qaytarib bo'lmaydigan tarzda o'chiriladi!</p>
+      <div class="modal-foot"><button class="btn btn-md btn-secondary" onclick="D.closeModal()">Bekor</button><button class="btn btn-md btn-danger" onclick="D._doReset()">Ha, tozalash 🗑️</button></div>`);
+  },
+  _doReset() {
+    // Clear all card images from localStorage
+    const keys=Object.keys(localStorage).filter(k=>k.startsWith('fl_img_'));
+    keys.forEach(k=>localStorage.removeItem(k));
+    DB.set(d=>{d.decks=[];d.stats={sessions:{},streak:0,lastDate:null};});
+    this.closeModal(); this.nav('dashboard'); toast("🗑️ Barcha ma'lumotlar o'chirildi");
+  },
+
+  _colorPicks() { return COLORS.map(c=>`<div class="cpick${c===_selColor?' sel':''}" style="background:${c}" onclick="D._sc('${c}')"></div>`).join(''); },
+  _emojiPicks() { return EMOJIS.map(e=>`<div class="epick${e===_selEmoji?' sel':''}" onclick="D._se('${e}')">${e}</div>`).join(''); },
+  _sc(c) { _selColor=c; const el=document.getElementById('dm-colors'); if(el)el.innerHTML=this._colorPicks(); },
+  _se(e) { _selEmoji=e; const el=document.getElementById('dm-emojis'); if(el)el.innerHTML=this._emojiPicks(); },
+
+  handleKey(e) {
+    const sess=document.getElementById('d-session');
+    if(!sess.classList.contains('open')) return;
+    if(e.key==='Escape'){D.endSession();return;}
+    if(e.code==='Space'&&!D.sess.flipped){e.preventDefault();D._flip();return;}
+    if(D.sess.flipped){if(e.key==='1')D._rate(0);else if(e.key==='2')D._rate(1);else if(e.key==='3')D._rate(2);}
+  }
+};
+
+// ══════════════════════════════════════════
+// MOBILE MODULE
+// ══════════════════════════════════════════
+const M = {
+  page: 'home',
+  deckId: null,
+  prevPage: 'decks',
+  sess: {cards:[],idx:0,flipped:false,res:{easy:0,med:0,hard:0}},
+
+  nav(p) {
+    if(p!=='deck-detail') this.prevPage=this.page;
+    this.page=p;
+    document.querySelectorAll('.m-page').forEach(el=>el.classList.toggle('active',el.id==='mpage-'+p));
+    document.querySelectorAll('.m-nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.mpage===p));
+    const fab=document.getElementById('m-fab');
+    fab.textContent=p==='deck-detail'?'+':'+';
+    if(p==='home')this.renderHome();
+    else if(p==='decks')this.renderDecks();
+    else if(p==='deck-detail')this.renderDetail();
+    else if(p==='stats')this.renderStats();
+    else if(p==='settings')this.renderSettings();
+    document.querySelector('.m-pages').scrollTop=0;
+  },
+
+  refresh() { this.nav(this.page); },
+
+  fabAction() {
+    if(this.page==='deck-detail') this.showAddCard();
+    else this.showCreateDeck();
+  },
+
+  renderHome() {
+    const data=DB.get(); let due=0,newC=0,lateC=0,revC=0;
+    data.decks.forEach(d=>d.cards.forEach(c=>{if(U.isDue(c)){due++;const st=U.statusOf(c);if(st==='new')newC++;else if(st==='late')lateC++;else revC++;}}));
+    document.getElementById('m-due-num').textContent=due;
+    document.getElementById('m-due-sub').textContent=due===0?'✅ Bugun hammasi tayyor!':'ta karta sizni kutmoqda';
+    document.getElementById('m-new-n').textContent=newC;
+    document.getElementById('m-late-n').textContent=lateC;
+    document.getElementById('m-rev-n').textContent=revC;
+    const btn=document.getElementById('m-start-btn');
+    if(due===0){btn.textContent='✅ Bugun tugatildi';btn.className='m-btn m-btn-ghost m-btn-xl';btn.style.pointerEvents='none';}
+    else{btn.textContent='▶ Sessiyani boshlash';btn.className='m-btn m-btn-blue m-btn-xl';btn.style.pointerEvents='';}
+    const streak=data.stats.streak||0;
+    document.getElementById('m-streak-display').textContent=streak+' 🔥';
+    const badge=document.getElementById('m-due-badge'); badge.textContent=due; badge.style.display=due>0?'':'none';
+    const list=document.getElementById('m-home-decks');
+    if(!data.decks.length){list.innerHTML='<div class="empty-state" style="color:var(--m-text2)"><div class="empty-state-ico">🃏</div><h3 style="color:var(--m-text)">To\'plamlar yo\'q</h3><p>Birinchi to\'plamingizni yarating!</p></div>';return;}
+    list.innerHTML=data.decks.slice(0,6).map(d=>this._deckRow(d)).join('');
+  },
+  _deckRow(deck) {
+    const due=deck.cards.filter(c=>U.isDue(c)).length;
+    return `<div class="m-deck-row" onclick="M.openDeck('${deck.id}')">
+      <div class="m-deck-ico" style="background:${deck.color}22">${deck.emoji}</div>
+      <div class="m-deck-info"><div class="m-deck-name">${U.esc(deck.name)}</div><div class="m-deck-meta">${deck.cards.length} karta · ${due>0?due+' bugun':'Hammasi tayyor ✅'}</div></div>
+      <div class="m-deck-due" style="color:${due>0?'var(--c-amber)':'#34d399'}">${due>0?due:'✅'}</div>
+    </div>`;
+  },
+  renderDecks(q='') {
+    const data=DB.get(); const decks=q?data.decks.filter(d=>d.name.toLowerCase().includes(q.toLowerCase())):data.decks;
+    document.getElementById('m-decks-empty').style.display=decks.length?'none':'block';
+    document.getElementById('m-decks-list').innerHTML=decks.map(d=>this._deckRow(d)).join('');
+  },
+  filterDecks(q) { this.renderDecks(q); },
+  openDeck(id) { this.deckId=id; this.nav('deck-detail'); },
+  renderDetail() {
+    const data=DB.get(); const deck=data.decks.find(d=>d.id===this.deckId);
+    if(!deck){this.nav('decks');return;}
+    const ico=document.getElementById('m-dd-ico'); ico.textContent=deck.emoji; ico.style.background=deck.color+'22';
+    document.getElementById('m-dd-title').textContent=deck.name;
+    document.getElementById('m-dd-sub').textContent=(deck.desc||'')||deck.cards.length+' karta';
+    document.getElementById('m-dd-count').textContent='('+deck.cards.length+')';
+    const el=document.getElementById('m-dd-cards');
+    if(!deck.cards.length){el.innerHTML='<div class="empty-state" style="color:var(--m-text2)"><div class="empty-state-ico">📝</div><h3 style="color:var(--m-text)">Kartalar yo\'q</h3><p>Birinchi kartangizni qo\'shing!</p></div>';return;}
+    el.innerHTML=deck.cards.map(c=>{
+      const st=U.statusOf(c); const col=U.statusColor(st);
+      const imgF=IMG.get(c.id,'front'); const imgB=IMG.get(c.id,'back');
+      const thumb=imgF||imgB;
+      return `<div class="m-card-item">
+        <div class="m-card-dot" style="background:${col}"></div>
+        ${thumb?`<img src="${thumb}" class="m-card-img-thumb" alt="">`:''}
+        <div class="m-card-body">
+          <div class="m-card-q">${U.esc(c.front)}</div>
+          <div class="m-card-a">${U.esc(c.back)}</div>
+          <div class="m-card-status" style="color:${col}">${U.statusLabel(st)} · ${c.reps||0}×${thumb?' 🖼️':''}</div>
+        </div>
+        <div class="m-card-btns">
+          <button class="m-icon-btn" onclick="M.editCard('${deck.id}','${c.id}')">✏️</button>
+          <button class="m-icon-btn" onclick="M.deleteCard('${deck.id}','${c.id}')">🗑️</button>
+        </div>
+      </div>`;}).join('');
+  },
+  renderStats() {
+    const data=DB.get(); let total=0,newC=0,lrnC=0,revC=0,lateC=0;
+    data.decks.forEach(d=>d.cards.forEach(c=>{total++;const st=U.statusOf(c);if(st==='new')newC++;else if(st==='learning')lrnC++;else if(st==='review')revC++;else if(st==='late')lateC++;}));
+    const today=U.today(); const s=(data.stats.sessions||{})[today]||{};
+    const acc=s.count?Math.round(((s.easy||0)+(s.med||0))/s.count*100):null;
+    document.getElementById('m-st-total').textContent=total;
+    document.getElementById('m-st-today').textContent=s.count||0;
+    document.getElementById('m-st-streak').textContent=(data.stats.streak||0)+'🔥';
+    document.getElementById('m-st-acc').textContent=acc!==null?acc+'%':'—';
+    document.getElementById('m-st-new').textContent=newC;
+    document.getElementById('m-st-lrn').textContent=lrnC;
+    document.getElementById('m-st-rev').textContent=revC;
+    document.getElementById('m-st-late').textContent=lateC;
+    const sessions=data.stats.sessions||{};
+    const days=['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+    const vals=Array.from({length:7},(_,i)=>{const d=new Date();d.setDate(d.getDate()-(6-i));return{d,v:(sessions[d.toDateString()]||{}).count||0};});
+    const max=Math.max(1,...vals.map(x=>x.v));
+    document.getElementById('m-bars').innerHTML=vals.map((x,i)=>`
+      <div class="m-bc">
+        ${x.v>0?`<div class="m-bv">${x.v}</div>`:'<div class="m-bv" style="opacity:0">0</div>'}
+        <div class="m-bf" style="height:${Math.max(4,x.v/max*68)}px;background:${i===6?'var(--c-blue2)':'var(--c-blue)'}"></div>
+        <div class="m-bl">${days[x.d.getDay()]}</div>
+      </div>`).join('');
+    const allCards=[];
+    data.decks.forEach(d=>d.cards.forEach(c=>{if((c.reps||0)>0)allCards.push({...c,_dn:d.name});}));
+    allCards.sort((a,b)=>(a.ef||2.5)-(b.ef||2.5));
+    const hl=document.getElementById('m-hard-list');
+    hl.innerHTML=allCards.length===0
+      ?'<div style="text-align:center;padding:20px;color:var(--m-text3);font-size:13px;">Hali qiyin kartalar yo\'q</div>'
+      :allCards.slice(0,5).map((c,i)=>`<div class="m-card-item"><div class="m-card-dot" style="background:var(--c-red)"></div><div class="m-card-body"><div class="m-card-q">${i+1}. ${U.esc(c.front.slice(0,40))}</div><div class="m-card-a">${U.esc(c._dn)} · EF:${c.ef}</div></div></div>`).join('');
+  },
+  renderSettings() {
+    const s=DB.get().settings;
+    document.getElementById('m-sname').textContent=s.userName;
+    document.getElementById('m-slimit').textContent=s.dailyLimit;
+    document.getElementById('m-stime').textContent=s.notifTime;
+    document.getElementById('m-notif-tog').className='m-toggle'+(s.notifications?' on':'');
+  },
+
+  // ── SESSION ──
+  startAll() {
+    const data=DB.get(); let cards=[];
+    data.decks.forEach(d=>d.cards.filter(c=>U.isDue(c)).forEach(c=>cards.push({...c,_dk:d.id})));
+    if(!cards.length){toast("Bugun takrorlaydigan karta yo'q!");return;}
+    this._run(U.shuffle(cards),'Bugungi takrorlash');
+  },
+  startQuick() {
+    const data=DB.get(); let cards=[];
+    data.decks.forEach(d=>d.cards.filter(c=>U.isDue(c)).forEach(c=>cards.push({...c,_dk:d.id})));
+    if(!cards.length){toast("Bugun takrorlaydigan karta yo'q!");return;}
+    this._run(U.shuffle(cards).slice(0,5),'⚡ Tezkor sessiya');
+  },
+  startDeckSession() {
+    const data=DB.get(); const deck=data.decks.find(d=>d.id===this.deckId);
+    if(!deck)return;
+    const cards=deck.cards.filter(c=>U.isDue(c)).map(c=>({...c,_dk:deck.id}));
+    if(!cards.length){toast("Bu to'plamda bugun karta yo'q!");return;}
+    this._run(U.shuffle(cards),deck.emoji+' '+deck.name);
+  },
+  _run(cards,title) {
+    this.sess={cards,idx:0,flipped:false,res:{easy:0,med:0,hard:0}};
+    document.getElementById('m-sess-title').textContent=title;
+    document.getElementById('m-session').classList.add('open');
+    document.body.style.overflow='hidden';
+    this._showCard();
+  },
+  _showCard() {
+    if(this.sess.idx>=this.sess.cards.length){this._showResult();return;}
+    const c=this.sess.cards[this.sess.idx]; this.sess.flipped=false;
+    const pct=(this.sess.idx/this.sess.cards.length*100).toFixed(0);
+    document.getElementById('m-prog-fill').style.width=pct+'%';
+    document.getElementById('m-sess-prog').textContent=(this.sess.idx+1)+' / '+this.sess.cards.length;
+    document.getElementById('m-sess-body').innerHTML=`
+      <div class="m-fc-wrap" onclick="M._flip()" id="m-fc-wrap">
+        <div class="m-fc" id="m-fc">
+          <div class="m-fc-face"><div class="m-fc-label">Savol</div>${IMG.get(c.id,'front')?`<img src="${IMG.get(c.id,'front')}" class="m-fc-img" alt="">`:''}<div class="m-fc-text">${U.esc(c.front)}</div><div class="m-fc-hint">👆 Javobni ko'rish uchun bosing</div></div>
+          <div class="m-fc-face m-fc-back"><div class="m-fc-label">Javob</div>${IMG.get(c.id,'back')?`<img src="${IMG.get(c.id,'back')}" class="m-fc-img" alt="">`:''}<div class="m-fc-text">${U.esc(c.back)}</div></div>
+        </div>
+      </div>
+      <div class="m-tap-hint" id="m-tap-hint">Kartani bosib aylantiring</div>
+      <div class="m-rate-row" id="m-rate-row">
+        <button class="m-rb m-rb-hard" onclick="M._rate(0)"><span class="m-rb-ico">😓</span><span class="m-rb-lbl">Qiyin</span><span class="m-rb-sub">qayta</span></button>
+        <button class="m-rb m-rb-mid" onclick="M._rate(1)"><span class="m-rb-ico">🤔</span><span class="m-rb-lbl">O'rtacha</span><span class="m-rb-sub">+kun</span></button>
+        <button class="m-rb m-rb-easy" onclick="M._rate(2)"><span class="m-rb-ico">😊</span><span class="m-rb-lbl">Oson</span><span class="m-rb-sub">+katta</span></button>
+      </div>`;
+  },
+  _flip() {
+    if(this.sess.flipped)return; this.sess.flipped=true;
+    document.getElementById('m-fc')?.classList.add('flipped');
+    document.getElementById('m-rate-row')?.classList.add('show');
+    const t=document.getElementById('m-tap-hint'); if(t)t.style.display='none';
+  },
+  _rate(r) {
+    if(!this.sess.flipped){this._flip();return;}
+    const c=this.sess.cards[this.sess.idx]; const res=SM2.calc(c,r);
+    DB.set(d=>{const dk=d.decks.find(x=>x.id===c._dk);if(dk){const card=dk.cards.find(x=>x.id===c.id);if(card)Object.assign(card,res);}});
+    if(r===0)this.sess.res.hard++;else if(r===1)this.sess.res.med++;else this.sess.res.easy++;
+    this.sess.idx++; this._showCard();
+  },
+  _showResult() {
+    const data=DB.get(); const today=U.today();
+    if(data.stats.lastDate!==today){
+      const y=new Date();y.setDate(y.getDate()-1);
+      DB.set(d=>{d.stats.streak=d.stats.lastDate===y.toDateString()?(d.stats.streak||0)+1:1;d.stats.lastDate=today;});
+    }
+    const total=this.sess.res.easy+this.sess.res.med+this.sess.res.hard;
+    DB.set(d=>{if(!d.stats.sessions)d.stats.sessions={};const s=d.stats.sessions[today]||{count:0,easy:0,med:0,hard:0};s.count+=total;s.easy+=this.sess.res.easy;s.med+=this.sess.res.med;s.hard+=this.sess.res.hard;d.stats.sessions[today]=s;});
+    const acc=total?Math.round((this.sess.res.easy+this.sess.res.med)/total*100):0;
+    document.getElementById('m-prog-fill').style.width='100%';
+    document.getElementById('m-sess-body').innerHTML=`
+      <div class="m-result">
+        <div class="m-result-ico">${acc>=80?'🎉':acc>=55?'💪':'📖'}</div>
+        <div class="m-result-title">${acc>=80?"Ajoyib!":acc>=55?"Yaxshi!":"Davom eting!"}</div>
+        <div class="m-result-sub">${total} ta karta · To'g'rilik: ${acc}%</div>
+        <div class="m-result-grid">
+          <div class="m-rg-box"><div class="m-rg-val" style="color:#34d399">${this.sess.res.easy}</div><div class="m-rg-label">Oson</div></div>
+          <div class="m-rg-box"><div class="m-rg-val" style="color:var(--c-amber)">${this.sess.res.med}</div><div class="m-rg-label">O'rtacha</div></div>
+          <div class="m-rg-box"><div class="m-rg-val" style="color:#f87171">${this.sess.res.hard}</div><div class="m-rg-label">Qiyin</div></div>
+        </div>
+        <button class="m-btn m-btn-blue m-btn-xl" onclick="M.endSession()">✓ Tugatish</button>
+      </div>`;
+  },
+  endSession() {
+    document.getElementById('m-session').classList.remove('open');
+    document.body.style.overflow='';
+    this.refresh();
+  },
+
+  // ── MODALS ──
+  _modal(html) {
+    document.getElementById('m-modal-inner').innerHTML=html;
+    document.getElementById('m-modal').classList.add('open');
+    setTimeout(()=>{const el=document.getElementById('m-modal-inner').querySelector('input,textarea');if(el){el.focus();}},80);
+  },
+  closeModal() { document.getElementById('m-modal').classList.remove('open'); },
+
+  showCreateDeck() {
+    _editDeckId=null; _selColor=COLORS[Math.floor(Math.random()*COLORS.length)]; _selEmoji=EMOJIS[Math.floor(Math.random()*EMOJIS.length)];
+    this._modal(`<div class="m-modal-title">Yangi to'plam</div>
+      <div class="m-form-group"><label class="m-form-label">Nom *</label><input class="m-form-input" id="mm-name" placeholder="To'plam nomi..."></div>
+      <div class="m-form-group"><label class="m-form-label">Izoh</label><input class="m-form-input" id="mm-desc" placeholder="Qisqacha tavsif..."></div>
+      <div class="m-form-group"><label class="m-form-label">Rang</label><div class="m-color-row" id="mm-colors">${this._cPicks()}</div></div>
+      <div class="m-form-group"><label class="m-form-label">Emoji</label><div class="m-emoji-row" id="mm-emojis">${this._ePicks()}</div></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M.saveDeck()">Yaratish ✓</button></div>`);
+  },
+  editCurrentDeck() {
+    const deck=DB.get().decks.find(d=>d.id===this.deckId); if(!deck)return;
+    _editDeckId=this.deckId; _selColor=deck.color; _selEmoji=deck.emoji;
+    this._modal(`<div class="m-modal-title">Tahrirlash</div>
+      <div class="m-form-group"><label class="m-form-label">Nom *</label><input class="m-form-input" id="mm-name" value="${U.esc(deck.name)}"></div>
+      <div class="m-form-group"><label class="m-form-label">Izoh</label><input class="m-form-input" id="mm-desc" value="${U.esc(deck.desc||'')}"></div>
+      <div class="m-form-group"><label class="m-form-label">Rang</label><div class="m-color-row" id="mm-colors">${this._cPicks()}</div></div>
+      <div class="m-form-group"><label class="m-form-label">Emoji</label><div class="m-emoji-row" id="mm-emojis">${this._ePicks()}</div></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M.saveDeck()">Saqlash ✓</button></div>`);
+  },
+  saveDeck() {
+    const name=document.getElementById('mm-name')?.value.trim(); if(!name){toast('❗ Nom kiriting!');return;}
+    const desc=document.getElementById('mm-desc')?.value.trim()||'';
+    DB.set(d=>{if(_editDeckId){const dk=d.decks.find(x=>x.id===_editDeckId);if(dk){dk.name=name;dk.desc=desc;dk.color=_selColor;dk.emoji=_selEmoji;}}else{d.decks.push({id:U.id(),name,desc,color:_selColor,emoji:_selEmoji,cards:[],created:new Date().toISOString()});}});
+    this.closeModal(); toast(_editDeckId?"✅ Yangilandi!":"✅ Yaratildi!"); this.refresh();
+  },
+  deleteCurrentDeck() {
+    const deck=DB.get().decks.find(d=>d.id===this.deckId); if(!deck)return;
+    this._modal(`<div class="m-modal-title">O'chirish</div>
+      <p style="color:var(--m-text2);font-size:14px;margin-bottom:16px;">"<strong>${U.esc(deck.name)}</strong>" o'chiriladi.</p>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm danger" onclick="M._doDel()">O'chirish 🗑️</button></div>`);
+  },
+  _doDel() { const id=this.deckId; const dk=DB.get().decks.find(d=>d.id===id); if(dk) IMG.delDeck(dk.cards); DB.set(d=>{d.decks=d.decks.filter(x=>x.id!==id);}); this.closeModal(); toast("🗑️ O'chirildi"); this.deckId=null; this.nav('decks'); },
+  showAddCard() {
+    _editCardId=null; _deckCtx=this.deckId; _imgFront=undefined; _imgBack=undefined;
+    this._modal(`<div class="m-modal-title">Yangi karta</div>
+      <div class="m-form-group"><label class="m-form-label">Savol *</label><textarea class="m-form-input" id="mm-front" placeholder="Savolingizni yozing..."></textarea></div>
+      <div class="m-form-group"><label class="m-form-label">Old tomon rasmi</label>${_buildImgAreaHtml('front',null,true)}</div>
+      <div class="m-form-group"><label class="m-form-label">Javob *</label><textarea class="m-form-input" id="mm-back" placeholder="Javobni yozing..."></textarea></div>
+      <div class="m-form-group"><label class="m-form-label">Orqa tomon rasmi</label>${_buildImgAreaHtml('back',null,true)}</div>
+      <div class="m-form-group"><label class="m-form-label">Teglar</label><input class="m-form-input" id="mm-tags" placeholder="vergul bilan ajrating..."></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M.saveCard()">Qo'shish ✓</button></div>`);
+  },
+  editCard(deckId,cardId) {
+    const dk=DB.get().decks.find(d=>d.id===deckId); const c=dk?.cards.find(x=>x.id===cardId); if(!c)return;
+    _editCardId=cardId; _deckCtx=deckId; _imgFront=undefined; _imgBack=undefined;
+    const exFront=IMG.get(cardId,'front'); const exBack=IMG.get(cardId,'back');
+    if(exFront) _imgFront=exFront; if(exBack) _imgBack=exBack;
+    this._modal(`<div class="m-modal-title">Kartani tahrirlash</div>
+      <div class="m-form-group"><label class="m-form-label">Savol *</label><textarea class="m-form-input" id="mm-front">${U.esc(c.front)}</textarea></div>
+      <div class="m-form-group"><label class="m-form-label">Old tomon rasmi</label>${_buildImgAreaHtml('front',exFront,true)}</div>
+      <div class="m-form-group"><label class="m-form-label">Javob *</label><textarea class="m-form-input" id="mm-back">${U.esc(c.back)}</textarea></div>
+      <div class="m-form-group"><label class="m-form-label">Orqa tomon rasmi</label>${_buildImgAreaHtml('back',exBack,true)}</div>
+      <div class="m-form-group"><label class="m-form-label">Teglar</label><input class="m-form-input" id="mm-tags" value="${U.esc((c.tags||[]).join(', '))}"></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M.saveCard()">Saqlash ✓</button></div>`);
+  },
+  saveCard() {
+    const front=document.getElementById('mm-front')?.value.trim(); const back=document.getElementById('mm-back')?.value.trim();
+    if(!front||!back){toast('❗ Savol va javob kiriting!');return;}
+    const tags=(document.getElementById('mm-tags')?.value||'').split(',').map(t=>t.trim()).filter(Boolean);
+    let savedId=_editCardId;
+    DB.set(d=>{const dk=d.decks.find(x=>x.id===_deckCtx);if(!dk)return;
+      if(_editCardId){const c=dk.cards.find(x=>x.id===_editCardId);if(c){c.front=front;c.back=back;c.tags=tags;}}
+      else{const nc={id:U.id(),front,back,tags,created:new Date().toISOString(),status:'new',interval:1,reps:0,ef:2.5,nextReview:null};dk.cards.push(nc);savedId=nc.id;}
+    });
+    if(_imgFront!==undefined) IMG.set(savedId,'front',_imgFront||'');
+    if(_imgBack!==undefined) IMG.set(savedId,'back',_imgBack||'');
+    this.closeModal(); toast(_editCardId?"✅ Yangilandi!":"✅ Qo'shildi!"); this.renderDetail();
+  },
+  deleteCard(deckId,cardId) {
+    this._modal(`<div class="m-modal-title">Kartani o'chirish</div>
+      <p style="color:var(--m-text2);font-size:14px;margin-bottom:16px;">Bu kartani o'chirasizmi?</p>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm danger" onclick="M._doDelCard('${deckId}','${cardId}')">O'chirish 🗑️</button></div>`);
+  },
+  _doDelCard(deckId,cardId) { IMG.del(cardId); DB.set(d=>{const dk=d.decks.find(x=>x.id===deckId);if(dk)dk.cards=dk.cards.filter(x=>x.id!==cardId);}); this.closeModal(); toast("🗑️ O'chirildi"); this.renderDetail(); },
+
+  editName() {
+    const name=DB.get().settings.userName;
+    this._modal(`<div class="m-modal-title">Ismni o'zgartirish</div>
+      <div class="m-form-group"><label class="m-form-label">Ism</label><input class="m-form-input" id="mm-uname" value="${U.esc(name)}"></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M._saveName()">Saqlash ✓</button></div>`);
+  },
+  _saveName() { const v=document.getElementById('mm-uname')?.value.trim(); if(!v)return; DB.set(d=>d.settings.userName=v); this.closeModal(); this.renderSettings(); toast('✅ Ism yangilandi!'); },
+  editLimit() {
+    const lim=DB.get().settings.dailyLimit;
+    this._modal(`<div class="m-modal-title">Kunlik limit</div>
+      <div class="m-form-group"><label class="m-form-label">Kuniga yangi kartalar</label><input class="m-form-input" type="number" id="mm-lim" min="1" max="200" value="${lim}"></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M._saveLimit()">Saqlash ✓</button></div>`);
+  },
+  _saveLimit() { const v=parseInt(document.getElementById('mm-lim')?.value); if(!v||v<1)return; DB.set(d=>d.settings.dailyLimit=v); this.closeModal(); this.renderSettings(); toast('✅ Limit yangilandi!'); },
+  editNotifTime() {
+    const t=DB.get().settings.notifTime;
+    this._modal(`<div class="m-modal-title">Eslatma vaqti</div>
+      <div class="m-form-group"><label class="m-form-label">Har kuni shu vaqtda</label><input class="m-form-input" type="time" id="mm-time" value="${t}"></div>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm" onclick="M._saveTime()">Saqlash ✓</button></div>`);
+  },
+  _saveTime() { const v=document.getElementById('mm-time')?.value; if(!v)return; DB.set(d=>d.settings.notifTime=v); this.closeModal(); this.renderSettings(); toast('✅ Vaqt yangilandi!'); },
+  toggleNotif() { DB.set(d=>d.settings.notifications=!d.settings.notifications); this.renderSettings(); },
+  confirmReset() {
+    this._modal(`<div class="m-modal-title" style="color:#f87171">Barcha ma'lumotlarni tozalash</div>
+      <p style="color:var(--m-text2);font-size:13px;margin-bottom:16px;">Barcha to'plamlar va kartalar o'chiriladi!</p>
+      <div class="m-modal-foot"><button class="m-btn-cancel" onclick="M.closeModal()">Bekor</button><button class="m-btn-confirm danger" onclick="M._doReset()">Ha, tozalash 🗑️</button></div>`);
+  },
+  _doReset() {
+    const keys=Object.keys(localStorage).filter(k=>k.startsWith('fl_img_'));
+    keys.forEach(k=>localStorage.removeItem(k));
+    DB.set(d=>{d.decks=[];d.stats={sessions:{},streak:0,lastDate:null};});
+    this.closeModal(); this.nav('home'); toast("🗑️ O'chirildi");
+  },
+
+  _cPicks() { return COLORS.map(c=>`<div class="m-cpick${c===_selColor?' sel':''}" style="background:${c}" onclick="M._sc('${c}')"></div>`).join(''); },
+  _ePicks() { return EMOJIS.map(e=>`<div class="m-epick${e===_selEmoji?' sel':''}" onclick="M._se('${e}')">${e}</div>`).join(''); },
+  _sc(c) { _selColor=c; const el=document.getElementById('mm-colors'); if(el)el.innerHTML=this._cPicks(); },
+  _se(e) { _selEmoji=e; const el=document.getElementById('mm-emojis'); if(el)el.innerHTML=this._ePicks(); }
+};
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+DB.load();
+DB.set(d => seedDemo(d));
+
+if (isMobile()) {
+  M.nav('home');
+} else {
+  D.nav('dashboard');
+  document.addEventListener('keydown', D.handleKey.bind(D));
+}
+
+window.addEventListener('resize', () => {
+  if (isMobile()) {
+    document.querySelector('.desktop-app').style.display='none';
+    document.querySelector('.mobile-app').style.display='flex';
+    M.refresh();
+  } else {
+    document.querySelector('.desktop-app').style.display='flex';
+    document.querySelector('.mobile-app').style.display='none';
+    D.refresh();
+  }
+});
+</script>
+</body>
+</html>
